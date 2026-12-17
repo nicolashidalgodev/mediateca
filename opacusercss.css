@@ -1,0 +1,849 @@
+/* =========================================================
+   FUENTES
+   Koha: archivos variables subidos como públicos (hashvalue en la URL).
+   Maqueta: Koha no envía CORS, por eso el último src usa ./fonts/ local.
+   ========================================================= */
+@font-face {
+  font-family: 'Mirador';
+  src: url('https://mediateca.mim.cl/opac//cgi-bin/koha/opac-retrieve-file.pl?id=58acbeda4aadcaa206f39fd0d968c56e') format('woff2-variations'),
+       url('https://mediateca.mim.cl/opac//cgi-bin/koha/opac-retrieve-file.pl?id=c52cd7c3cd6bee4e0b5d07e35f609ad9') format('woff-variations'),
+       url('./fonts/Mirador-Regular.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================================
+   BASE
+   ========================================================= */
+body {
+  font-family: 'Mirador', Helvetica, sans-serif !important;
+  font-size: 14px;
+  font-weight: 400;
+  color: #222222;
+  background-color: #ffffff;
+}
+
+a {
+  color: #232323 !important;
+}
+
+::placeholder{
+  text-align: left;
+}
+
+#wrapper {
+  padding: 0;
+}
+
+/* =========================================================
+   HEADER / NAV
+   (orden como mockup: logo izq., menú der.; solo orden)
+   ========================================================= */
+#header-region {
+  background-color: #f0ebdb;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+#header-region .navbar {
+  display: flex;
+  align-items: center;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+#header-region .navbar.navbar-expand {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+#header-collapse {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+}
+
+#logo {
+  background: rgba(0, 0, 0, 0) url('https://portal.mim.cl/mim/logo-mim.png') no-repeat scroll 0%;
+  background-size: contain;
+  width: 260px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: auto;
+}
+
+/*
+#logo:after{
+  content: 'Mediateca';
+  font-size: 16px;
+  font-weight: 600;
+  display: none;
+  border-left: 1px solid black;
+  padding-left: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+*/
+
+#cart-list-nav {
+  order: 1;
+  display: flex !important;
+  align-items: center;
+  margin-left: 0;
+  margin-right: 8px;
+  flex-grow: 0 !important;
+  gap: 8px;
+}
+
+#members {
+  order: 2;
+  display: flex !important;
+  align-items: center;
+  margin-left: 0;
+}
+
+/* Orden dentro de #members */
+#members > li.nav-item.dropdown { order: 1; } /* Iniciar sesión / Cuenta */
+#members > li.search_history { order: 2; }    /* Historial */
+#members > li.divider-vertical { order: 9; }
+#members > li#cookieConsentDivider,
+#members > li#cookieConsentLi { order: 10; }  /* Cookies al final */
+
+.userlabel,
+.nav-item.search_history {
+  display: none;
+}
+
+.dropdown-toggle::after {
+  display: none;
+}
+
+.nav-link i {
+  color: #222222 !important;
+}
+
+.nav-link i:hover {
+  color: #ff7452;
+}
+
+/* =========================================================
+   DROPDOWNS (Bootstrap)
+   ========================================================= */
+/* #loggedinuser-menu con mismos estilos base que .dropdown-menu Bootstrap */
+#loggedinuser-menu {
+  font-size: 14px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: .375rem;
+  box-shadow: 0 8px 24px rgba(34, 34, 34, 0.15);
+  padding: .5rem 0;
+}
+
+#loggedinuser-menu .dropdown-item {
+  color: #222222;
+}
+
+#loggedinuser-menu .dropdown-item:hover,
+#loggedinuser-menu .dropdown-item:focus {
+  background-color: #f0ebdb;
+  color: #222222;
+}
+
+/* Ocultar título de dropdown menu principal */
+.dropdown-menu .dropdown-item:first-of-type,
+#loggedinuser-menu .dropdown-item:first-of-type {
+  display: none !important;
+}
+
+/* Estilo cuando no existen listas */
+.dropdown-menu .dropdown-item.disabled,
+#loggedinuser-menu .dropdown-item.disabled {
+  opacity: 0.7;
+}
+
+/* Estilo para "Agregar lista" / "Ver todo" */
+.dropdown-menu .dropdown-item:last-of-type,
+#loggedinuser-menu .dropdown-item:last-of-type {
+  font-weight: 600;
+  color: #ff7452 !important;
+}
+
+.dropdown-menu .dropdown-item:last-of-type:hover,
+#loggedinuser-menu .dropdown-item:last-of-type:hover {
+  text-decoration: underline;
+}
+
+/* ocular link a cookies en menu superior */
+#cookieConsentLi {
+  display: none;
+}
+
+/* =========================================================
+   BUSCADOR
+   ========================================================= */
+#wrapper > div.container-fluid:not(:last-of-type) {
+  max-width: 1320px;
+}
+
+.form-control:focus,
+.form-select:focus{
+  border-color: #ff7452;
+}
+
+#searchsubmit {
+  background: #ff7452;
+  border-radius: 50px;
+  border: none;
+  transform: scale(0.8);
+  width: 40px;
+  height: 40px;
+  transition: transform .3s ease-in-out;
+}
+
+#searchsubmit:hover {
+  transform: scale(0.9);
+  box-shadow: none;
+}
+
+/* Buscador: input a la izquierda, selector a la derecha, botón al final.
+   Los flex items son los .col; estas reglas ganan a order-* de Bootstrap.
+   El JS de OPACUserJS reordena también el DOM para que el foco siga al orden visual. */
+#searchform .row {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#searchform .row > .col.order-4,
+#searchform .row > .col.order-sm-3 { order: 1 !important; }
+
+#searchform .row > .col-sm-auto.order-2,
+#searchform .row > .col-sm-auto.order-sm-2 { order: 2 !important; }
+
+#searchform .row > .order-5 { order: 3 !important; }
+
+#searchform #translControl1 { text-align: left; }
+
+/* Navegación de búsquedas*/
+#moresearches {
+  margin: .5em 0;
+}
+
+/*
+#moresearches {
+  margin: .5em 0;
+  padding: 0 15px;
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#moresearches li.nav-item {
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0;
+}
+
+#moresearches li.nav-item a {
+  color: #F0EBDB !important;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 16px;
+  opacity: 0.9;
+  transition: opacity .3s ease-in-out;
+}
+
+#moresearches li.nav-item a:hover { opacity: 1; }
+#moresearches li.nav-item:nth-child(1) a { background: #9d7ce7; }
+#moresearches li.nav-item:nth-child(2) a { background: #e962df; }
+#moresearches li.nav-item:nth-child(3) a { background: #3bad2d; }
+#moresearches li.nav-item:nth-child(4) a { background: #00a6e2; }
+*/
+
+/* =========================================================
+   CONTENIDO PRINCIPAL
+   ========================================================= */
+#advsearch_form > div,
+#wrapper > div.main {
+  padding-left: 15px;
+  padding-right: 15px;
+  margin: 0 auto;
+  max-width: 1320px;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+#wrapper > div.container-fluid:last-of-type {
+  background-color: #222222;
+}
+
+#opaccredits {
+  color: #f0ebdb;
+}
+
+#opaccredits .logo-vertical {
+  width: 40%;
+  margin-right: 20%;
+}
+
+#opaccredits footer a {
+  color: #F0EBDB !important;
+}
+
+#opaccredits footer a:hover {
+  text-decoration: none;
+}
+
+#opaccredits .logoFooter {
+  max-height: 80px;
+}
+
+footer#changelanguage {
+  display: none;
+}
+
+#changelanguage > div.container-fluid {
+  margin: 0 auto;
+  color: #ffffff;
+  max-width: 1320px;
+}
+
+/* =========================================================
+   BOTONES (primary + focus)
+   ========================================================= */
+.btn.btn-primary,
+.btn.btn-primary:hover,
+.btn.btn-primary:focus,
+.btn.btn-primary:focus-visible,
+.btn.btn-primary:active,
+.btn.btn-primary.active,
+.btn.btn-primary:first-child:active,
+:not(.btn-check) + .btn.btn-primary:active,
+.show > .btn.btn-primary.dropdown-toggle {
+  background-color: #ff7452;
+  border-color: #ff7452;
+  border: none;
+  color: #ffffff;
+}
+
+.btn.btn-primary:hover {
+  background-color: #e45a3a;
+  color: #ffffff;
+}
+
+.btn.btn-primary:focus,
+.btn.btn-primary:focus-visible,
+.btn.btn-primary:active,
+.btn.btn-primary.active,
+.btn.btn-primary:first-child:active,
+:not(.btn-check) + .btn.btn-primary:active,
+.show > .btn.btn-primary.dropdown-toggle {
+  background-color: #d94f32;
+  border-color: #d94f32;
+  color: #ffffff;
+}
+
+.btn:focus,
+.btn:focus-visible,
+.btn:active,
+.btn.active,
+.btn.btn-primary:focus,
+.btn.btn-primary:focus-visible,
+.btn.btn-primary:active,
+.btn.btn-primary.active,
+.btn-outline-mim:focus,
+.btn-outline-mim:focus-visible,
+.btn-outline-mim:active,
+#searchsubmit:focus,
+#searchsubmit:focus-visible,
+#searchsubmit:active {
+  box-shadow: 0 0 0 0.15rem rgba(34, 34, 34, 0.35) !important;
+  outline: 0;
+}
+
+/* =========================================================
+   BLOQUES HOME (entradas OpacMainUserBlock) - prefijo mim-
+   Cada bloque se pega como contenido interno de una entrada.
+   ========================================================= */
+.mim-block { margin-bottom: 1.5rem; }
+
+.mainTitle {
+  font-size: 32px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.mim-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #f0ebdb;
+}
+
+/* Banner */
+.mim-banner {
+  position: relative;
+  min-height: 320px;
+  display: flex;
+  align-items: flex-end;
+  background-color: #222222;
+  background-image:
+    linear-gradient(90deg, rgba(34, 34, 34, .78) 0%, rgba(34, 34, 34, .35) 60%, rgba(34, 34, 34, .15) 100%),
+    url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&h=700&q=80");
+  background-size: cover;
+  background-position: center;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.mim-banner__content { max-width: 640px; }
+
+.mim-banner .mainTitle {
+  color: #ffffff;
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.mim-banner p {
+  color: #f0ebdb;
+  font-size: 16px;
+}
+
+.mim-banner .btn.btn-primary,
+.mim-banner a.mim-btn-outline {
+  border-radius: 50rem;
+  padding: .75rem 1.5rem;
+  font-weight: 600;
+  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* "Explorar colecciones": Koha pone verde el hover/focus de .btn-primary.
+   Se fija naranja MIM y texto blanco solo en este enlace del banner. */
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"],
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:link,
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:visited,
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:hover,
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:focus,
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:focus-visible,
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:active,
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"].active {
+  background-color: #ff7452 !important;
+  border-color: #ff7452 !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:hover,
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:focus,
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:focus-visible,
+#mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:active {
+  background-color: #e45a3a !important;
+  border-color: #e45a3a !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 0.15rem rgba(34, 34, 34, 0.35) !important;
+  -webkit-box-shadow: 0 0 0 0.15rem rgba(34, 34, 34, 0.35) !important;
+}
+
+/* "Listas de exhibiciones": fondo lila corporativo, texto blanco, sin borde outline */
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"],
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:link,
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:visited,
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:hover,
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:focus,
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:focus-visible,
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:active,
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"].active {
+  background-color: #9d7ce7 !important;
+  border: none !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:hover,
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:focus,
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:focus-visible,
+#mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:active {
+  background-color: #8a63d6 !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 0.15rem rgba(34, 34, 34, 0.35) !important;
+  -webkit-box-shadow: 0 0 0 0.15rem rgba(34, 34, 34, 0.35) !important;
+}
+
+/* Categorías / listas */
+.mim-section-head { margin-bottom: 1.25rem; }
+.mim-section-head .mainTitle { margin-bottom: .25rem; }
+
+.mim-hr {
+  width: 56px;
+  height: 3px;
+  border: 0;
+  border-top: 3px solid #fcea03;
+  opacity: 1;
+}
+
+.mim-cat-card {
+  display: block;
+  text-decoration: none !important;
+  color: #222222;
+  height: 100%;
+}
+
+.mim-cat-card__cover {
+  position: relative;
+  aspect-ratio: 1 / 1.15;
+  border-radius: .5rem;
+  overflow: hidden;
+  background: #efe8d8;
+}
+
+.mim-cat-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s ease;
+}
+
+.mim-cat-card:hover .mim-cat-card__cover img,
+.mim-cat-card:focus-visible .mim-cat-card__cover img {
+  transform: scale(1.03);
+}
+
+.mim-cat-card__body { padding-top: .75rem; }
+
+.mim-cat-card__title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 .2rem;
+  color: #222222;
+}
+
+.mim-cat-card__meta {
+  font-size: 13px;
+  color: #666666;
+  margin: 0;
+}
+
+.mim-cat-card:hover .mim-cat-card__title,
+.mim-cat-card:focus-visible .mim-cat-card__title {
+  color: #ff7452;
+}
+
+.mim-cat-card--more .mim-cat-card__cover {
+  background: #fcea03;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mim-cat-card__more {
+  font-size: 20px;
+  font-weight: 700;
+  color: #222222;
+  text-align: center;
+}
+
+/* Variante sin imagen (5B): tarjeta de texto */
+.mim-cat-card--text {
+  border: 1px solid rgba(34, 34, 34, .12);
+  border-radius: .5rem;
+  background: #efe8d8;
+  padding: 1.25rem;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.mim-cat-card--text .mim-cat-card__body {
+  padding-top: 0;
+}
+
+.mim-cat-card--text:hover,
+.mim-cat-card--text:focus-visible {
+  background: #ffffff;
+  border-color: #ff7452;
+  transform: translateY(-2px);
+}
+
+.mim-cat-card--text.mim-cat-card--more {
+  background: #fcea03;
+  border-color: #fcea03;
+}
+
+.mim-cat-card--text.mim-cat-card--more:hover,
+.mim-cat-card--text.mim-cat-card--more:focus-visible {
+  background: #f5e000;
+  border-color: #f5e000;
+}
+
+/* Temas curados */
+.mim-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .5rem 1rem;
+  border-radius: 50rem;
+  border: 1px solid rgba(34, 34, 34, .25);
+  background: #ffffff;
+  color: #222222 !important;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none !important;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.mim-tag:hover,
+.mim-tag:focus-visible {
+  background: #ff7452;
+  border-color: #ff7452;
+  color: #222222 !important;
+}
+
+/* =========================================================
+   ACCESIBILIDAD (inyectada por OPACUserJS)
+   ========================================================= */
+#mim-a11y-li { order: 3; }
+#mim-a11y-li .mim-a11y-label { display: none; }
+
+#mim-a11y-li .dropdown-menu {
+  font-size: 14px;
+  text-align: left;
+  color: #222222 !important;
+  background: #ffffff !important;
+  border: 1px solid #dddddd;
+  box-shadow: 0 8px 24px rgba(34, 34, 34, 0.15);
+}
+
+#mim-a11y-li .mim-a11y-title {
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: .5rem;
+  color: #222222 !important;
+}
+
+#mim-a11y-li .mim-a11y-value {
+  font-size: 13px;
+  color: #222222 !important;
+}
+
+#mim-a11y-li .btn-outline-secondary {
+  border-radius: 50rem;
+}
+
+#mim-a11y-li .btn-outline-secondary:hover,
+#mim-a11y-li .btn-outline-secondary:focus,
+#mim-a11y-li .btn-outline-secondary:active {
+  background-color: #ff7452 !important;
+  border-color: #ff7452 !important;
+  color: #ffffff !important;
+}
+
+#mim-a11y-li .form-check-input:focus {
+  box-shadow: 0 0 0 .15rem rgba(34, 34, 34, .35);
+}
+
+#mim-a11y-li.mim-a11y-on > .nav-link,
+#mim-a11y-li.mim-a11y-on > .nav-link i {
+  color: #ff7452 !important;
+}
+
+/* =========================================================
+   ALTO CONTRASTE (html.mim-high-contrast)
+   ========================================================= */
+html.mim-high-contrast {
+  background: #ffffff !important;
+  color: #000000 !important;
+  filter: contrast(1.18);
+}
+
+html.mim-high-contrast body,
+html.mim-high-contrast #wrapper {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+html.mim-high-contrast a,
+html.mim-high-contrast a:hover,
+html.mim-high-contrast a:focus {
+  color: #000000 !important;
+  text-decoration: underline !important;
+}
+
+html.mim-high-contrast a.btn.btn-primary,
+html.mim-high-contrast .btn.btn-primary,
+html.mim-high-contrast #searchsubmit {
+  background: #000000 !important;
+  border: 2px solid #000000 !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+html.mim-high-contrast .btn.btn-primary:hover,
+html.mim-high-contrast .btn.btn-primary:focus,
+html.mim-high-contrast .btn.btn-primary:active {
+  background: #222222 !important;
+  color: #ffffff !important;
+}
+
+/* Alto contraste también para "Explorar colecciones" (el selector con ID gana a la regla genérica) */
+html.mim-high-contrast #mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"],
+html.mim-high-contrast #mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:hover,
+html.mim-high-contrast #mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:focus,
+html.mim-high-contrast #mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:focus-visible,
+html.mim-high-contrast #mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:active {
+  background: #000000 !important;
+  border: 2px solid #000000 !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+}
+
+html.mim-high-contrast #mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:focus,
+html.mim-high-contrast #mim-home-banner a.btn.btn-primary[href="#mim-home-categorias"]:focus-visible {
+  outline: 3px solid #000000 !important;
+  outline-offset: 2px !important;
+}
+
+/* "Listas de exhibiciones" en alto contraste */
+html.mim-high-contrast #mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"],
+html.mim-high-contrast #mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:hover,
+html.mim-high-contrast #mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:focus,
+html.mim-high-contrast #mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:focus-visible,
+html.mim-high-contrast #mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:active {
+  background: #000000 !important;
+  border: 2px solid #000000 !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+}
+
+html.mim-high-contrast #mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:focus,
+html.mim-high-contrast #mim-home-banner a.mim-btn-outline[href="#mim-home-exhibiciones"]:focus-visible {
+  outline: 3px solid #000000 !important;
+  outline-offset: 2px !important;
+}
+
+html.mim-high-contrast .btn:focus,
+html.mim-high-contrast .btn:focus-visible,
+html.mim-high-contrast input:focus,
+html.mim-high-contrast select:focus,
+html.mim-high-contrast button:focus {
+  outline: 3px solid #000000 !important;
+  outline-offset: 2px !important;
+}
+
+html.mim-high-contrast #header-region {
+  background: #ffffff !important;
+  border-bottom: 2px solid #000000;
+}
+
+html.mim-high-contrast #header-region .nav-link,
+html.mim-high-contrast #header-region .nav-link i {
+  color: #000000 !important;
+}
+
+html.mim-high-contrast .mim-banner {
+  background-image: linear-gradient(90deg, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .8) 100%) !important;
+  color: #ffffff !important;
+}
+
+html.mim-high-contrast .mim-banner .mainTitle,
+html.mim-high-contrast .mim-banner p {
+  color: #ffffff !important;
+}
+
+html.mim-high-contrast .mim-tag,
+html.mim-high-contrast .mim-cat-card__title {
+  border-color: #000000 !important;
+  color: #000000 !important;
+}
+
+html.mim-high-contrast #opaccredits {
+  color: #000000 !important;
+}
+
+html.mim-high-contrast #opaccredits footer,
+html.mim-high-contrast #opaccredits footer a {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+html.mim-high-contrast #loggedinuser-menu {
+  background: #ffffff !important;
+  border: 2px solid #000000 !important;
+}
+
+html.mim-high-contrast #mim-a11y-li .dropdown-menu a:hover,
+html.mim-high-contrast #mim-a11y-li .dropdown-menu button:hover {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* =========================================================
+   ELEMENTOS DE PLANTILLA (mismos selectores en Koha y en la maqueta)
+   ========================================================= */
+.mim-mockup-wrap { margin-bottom: .5rem; }
+
+#breadcrumbs { padding: .5rem 0; }
+#breadcrumbs .breadcrumb { margin: 0; background: transparent; font-size: .875rem; }
+#breadcrumbs .breadcrumb a { color: #666; }
+#breadcrumbs .breadcrumb-item.active a { color: #222; }
+
+#login {
+  background: #fff;
+  border: 1px solid rgba(34, 34, 34, .12);
+  border-radius: .75rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+#login legend { font-size: 1rem; font-weight: 700; margin-bottom: .75rem; }
+#login .form-control { margin-bottom: .75rem; }
+#login .action { border: 0; padding: 0; margin: .5rem 0 0; min-width: 0; }
+#login label { font-size: .875rem; font-weight: 500; margin-bottom: .25rem; }
+#forgotpassword-main,
+#forgotpassword-modal { font-size: .875rem; margin-top: .5rem; }
+#loginModal .modal-title { font-size: 1.25rem; font-weight: 700; }
+
+.mastheadsearch { background: #efe8d8; padding: 1.25rem; border-radius: .75rem; margin: 1rem 0 .5rem; }
+.mastheadsearch .form-select,
+.mastheadsearch .form-control { min-height: 48px; border-color: rgba(34, 34, 34, .2); }
+
+.mainPretitle { font-size: 22px; font-weight: 700; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #666; }
+.btn-outline-mim { border: 1px solid #222; color: #222; background: transparent; border-radius: 50rem; }
+.btn-outline-mim:hover,
+.btn-outline-mim:focus-visible { background: #ff7452; border-color: #ff7452; color: #ffffff; }
+#logo .navbar-brand { color: #222; }
+#header-region .nav-link { color: #222; font-weight: 500; }
+#header-region .nav-link:hover,
+#header-region .nav-link:focus-visible { color: #ff7452; }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 767.98px) {
+  .mim-banner { min-height: 260px; }
+  .mim-banner .mainTitle { font-size: 30px; }
+}

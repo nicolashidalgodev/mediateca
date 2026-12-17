@@ -1,381 +1,647 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
+  <title>Mediateca Hipatía Koha</title> 
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="generator" content="Koha">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mediateca MIM — Propuesta OPAC</title>
-  <meta name="description" content="Propuesta básica de interfaz para la Mediateca MIM sobre Koha OPAC, a partir del análisis de pantallas y hallazgos.">
-
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <meta name="description" content="Propuesta de interfaz para la Mediateca MIM sobre Koha OPAC.">
+  <meta name="robots" content="noindex">
+  <link rel="shortcut icon" href="https://portal.mim.cl/mim/logo-mim.png" type="image/png">
+  <!-- estilos de koha y librerias -->
+  <link rel="stylesheet" href="opac_24.css">
+  <!-- iconos -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"> 
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <!-- estilos personalizados openusercss -->
+  <link rel="stylesheet" href="opacusercss.css?v=15">
 </head>
-<body>
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-  <header>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white py-3 sticky-top">
-      <div class="container">
-        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#contenido" aria-label="Mediateca MIM, inicio">
-          <img src="https://portal.mim.cl/mim/logo-mim.png" alt="MIM" width="110" height="36">
-          <span class="brand-divider" aria-hidden="true"></span>
-          <span class="brand-sub">Mediateca</span>
-        </a>
+<body id="opac-main" class="branch-HIPATIA">
+  <button id="scrolltocontent">Saltar al contenido principal</button>
+  <div id="wrapper">
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-                aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="mainNavbar">
-          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
-            <li class="nav-item mx-lg-3 dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Colecciones</a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#colecciones">Archivo MIM</a></li>
-                <li><a class="dropdown-item" href="#colecciones">Fanzinoteca</a></li>
-                <li><a class="dropdown-item" href="#colecciones">Biblioteca mediateca</a></li>
-                <li><a class="dropdown-item" href="#colecciones">Hemeroteca</a></li>
-              </ul>
-            </li>
-            <li class="nav-item mx-lg-3 dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Explorar</a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#buscador">Búsqueda avanzada</a></li>
-                <li><a class="dropdown-item" href="#buscador">Navegar por jerarquía</a></li>
-                <li><a class="dropdown-item" href="#buscador">Búsqueda por autoría</a></li>
-                <li><a class="dropdown-item" href="#novedades">Más popular</a></li>
-              </ul>
-            </li>
-            <li class="nav-item mx-lg-3"><a class="nav-link" href="#cuenta">Tus listas</a></li>
-            <li class="nav-item ms-lg-3 mt-3 mt-lg-0 d-flex align-items-center gap-2">
-              <!-- Bug del análisis: cambiar idioma redirigía al login. Aquí no navega. -->
-              <div class="btn-group btn-group-sm lang-switch" role="group" aria-label="Idioma">
-                <button type="button" class="btn btn-secondary is-active" aria-pressed="true">ES</button>
-                <button type="button" class="btn btn-secondary" aria-pressed="false">EN</button>
-              </div>
-              <a class="nav-link btn btn-outline-mim d-inline-flex align-items-center gap-2" href="#cuenta">
-                <i class="bi bi-person" aria-hidden="true"></i>
-                Iniciar sesión
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
-  </header>
-
-  <main id="contenido">
-    <section class="buscador paddingTopPage" id="buscador" aria-labelledby="buscador-title">
-      <div class="container mb-5">
-        <div class="row justify-content-center">
-          <div class="col-lg-10">
-            <div class="row">
-              <div class="col-12 mt-lg-5 px-4 px-lg-0 mb-lg-3 text-center">
-                <h1 class="mainTitle" id="buscador-title">¿Qué estás buscando?</h1>
-                <hr class="hrMim mx-auto mb-2 mb-lg-3">
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-10 mt-3">
-            <form class="row g-2 align-items-center justify-content-center" action="#resultados" method="get">
-              <div class="col-md-4">
-                <label class="visually-hidden" for="campo">Campo de búsqueda</label>
-                <select class="form-select" id="campo" name="campo">
-                  <option>Catálogo de biblioteca</option>
-                  <option>Título</option>
-                  <option>Autor</option>
-                  <option>Tema</option>
-                  <option>ISBN</option>
-                  <option>ISSN</option>
-                  <option>Series</option>
-                  <option>Signatura tipográfica</option>
-                </select>
-              </div>
-              <div class="col-md">
-                <!-- Hallazgo crítico: un <script> aquí bloqueó mim.cl vía WAF. Validar también en servidor. -->
-                <label class="visually-hidden" for="q">Término de búsqueda</label>
-                <input class="form-control" id="q" name="q" type="search" required maxlength="120"
-                       pattern="[^&lt;&gt;]{1,120}"
-                       title="No se permiten etiquetas HTML ni caracteres &lt; o &gt;."
-                       placeholder="Título, autor, tema, ISBN…">
-              </div>
-              <div class="col-md-auto">
-                <button class="btn btn-outline-mim w-100" type="submit">Buscar</button>
-              </div>
-            </form>
-            <hr>
-            <nav class="d-flex flex-wrap justify-content-center gap-3" aria-label="Búsquedas especiales">
-              <a class="small fw-bold" href="#">Búsqueda avanzada</a>
-              <a class="small fw-bold" href="#">Navegar por jerarquía</a>
-              <a class="small fw-bold" href="#">Búsqueda por autoría</a>
-              <a class="small fw-bold" href="#novedades">Más popular</a>
-            </nav>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- <section class="hero bg-color-purple color-beige py-5" aria-labelledby="hero-title">
-      <div class="container">
-        <div class="row g-4 align-items-end">
-          <div class="col-lg-8">
-            <div class="hero-banner p-4 p-lg-5 rounded">
-              <p class="hero-kicker mb-2">Museo Interactivo Mirador</p>
-              <h2 id="hero-title" class="mb-3">La memoria también se lee,<br>se mira y se escucha.</h2>
-              <p class="mb-0">Explora el catálogo de la Mediateca MIM: publicaciones, fanzines, materiales de exposición y archivo sonoro.</p>
-            </div>
-          </div>
-          <div class="col-lg-4">
-            <div class="d-grid gap-2">
-              <a class="hero-card p-3 rounded" href="#colecciones">
-                <span class="hero-card-label d-block">01 / Catálogo</span>
-                <strong>Explora el archivo</strong>
-              </a>
-              <a class="hero-card p-3 rounded" href="#colecciones">
-                <span class="hero-card-label d-block">02 / Fanzinoteca</span>
-                <strong>Colecciones destacadas</strong>
-              </a>
-              <a class="hero-card p-3 rounded" href="#novedades">
-                <span class="hero-card-label d-block">03 / Exposiciones</span>
-                <strong>Novedades y adquisiciones</strong>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section> -->
- 
-    <section class="colecciones py-5" id="colecciones" aria-labelledby="colecciones-title">
-      <div class="container">
-        <div class="row">
-          <div class="col-12 text-center mb-4">
-            <h2 class="mainTitle" id="colecciones-title">Colecciones destacadas</h2>
-            <hr class="hrMim mx-auto">
-          </div>
-        </div>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
-          <div class="col">
-            <article class="card h-100 border-0 bg-transparent">
-              <div class="cover cover--fanzin" role="img" aria-label="Portada ilustrativa de Fanzinoteca"></div>
-              <div class="card-body px-0">
-                <h3 class="h6 card-title mb-1">Fanzinoteca</h3>
-                <p class="small text-muted card-text mb-0">Fanzines y publicaciones independientes.</p>
-              </div>
-            </article>
-          </div>
-          <div class="col">
-            <article class="card h-100 border-0 bg-transparent">
-              <div class="cover cover--novedades" role="img" aria-label="Portada ilustrativa de Novedades Noviembre"></div>
-              <div class="card-body px-0">
-                <h3 class="h6 card-title mb-1">Novedades Noviembre</h3>
-                <p class="small text-muted card-text mb-0">Lo último incorporado al catálogo.</p>
-              </div>
-            </article>
-          </div>
-          <div class="col">
-            <article class="card h-100 border-0 bg-transparent">
-              <div class="cover cover--conaf" role="img" aria-label="Portada ilustrativa de Colección CONAF"></div>
-              <div class="card-body px-0">
-                <h3 class="h6 card-title mb-1">Colección CONAF</h3>
-                <p class="small text-muted card-text mb-0">Documentos de patrimonio y memoria.</p>
-              </div>
-            </article>
-          </div>
-          <div class="col">
-            <article class="card h-100 border-0 bg-transparent">
-              <div class="cover cover--observatorios" role="img" aria-label="Portada ilustrativa de Observatorios Históricos"></div>
-              <div class="card-body px-0">
-                <h3 class="h6 card-title mb-1">Observatorios Históricos</h3>
-                <p class="small text-muted card-text mb-0">Exposición · material documental.</p>
-              </div>
-            </article>
-          </div>
-          <div class="col">
-            <article class="card h-100 border-0 bg-transparent">
-              <div class="cover cover--paisaje" role="img" aria-label="Portada ilustrativa de Tercer Paisaje"></div>
-              <div class="card-body px-0">
-                <h3 class="h6 card-title mb-1">Tercer Paisaje</h3>
-                <p class="small text-muted card-text mb-0">Exposición · archivo visual.</p>
-              </div>
-            </article>
-          </div>
-          <div class="col">
-            <a class="card h-100 border-0 bg-transparent" href="#">
-              <div class="cover cover--mas d-flex align-items-center justify-content-center" aria-hidden="true">Ver todo…</div>
-              <div class="card-body px-0">
-                <h3 class="h6 card-title mb-1">Ver todo…</h3>
-                <p class="small text-muted card-text mb-0">Todas las colecciones públicas.</p>
-              </div>
+    <div id="header-region" class="noprint">
+      <nav class="navbar navbar-expand">
+        <div id="logo">
+          <a class="navbar-brand" href="/cgi-bin/koha/opac-main.pl">
+            Mediateca Hipatia </a>
+        </div> 
+        <ul id="cart-list-nav" class="navbar-nav"> 
+          <li class="divider-vertical"></li> 
+          <li class="nav-item dropdown">
+            <a aria-expanded="false" aria-haspopup="true"
+              aria-label="Mostrar desplegable con información detallada de lista" class="nav-link dropdown-toggle"
+              data-bs-toggle="dropdown" href="/cgi-bin/koha/opac-shelves.pl" id="listsmenu" role="button"
+              title="Mostrar colecciones">
+              <i class="fa fa-list fa-fw fa-icon-black" aria-hidden="true"></i> 
+              <span
+                class="listslabel">Colecciones</span></a>
+            <div aria-labelledby="listsmenu" role="menu" class="dropdown-menu"> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=1" tabindex="-1"
+                role="menuitem"><strong>Listas públicas</strong></a> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=14&amp;sortfield=title"
+                tabindex="-1" role="menuitem">Colección Mediación</a> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=11&amp;sortfield=title"
+                tabindex="-1" role="menuitem">Novedades Diciembre</a> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=10&amp;sortfield=title"
+                tabindex="-1" role="menuitem">Colección Fanzinoteca</a> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=5&amp;sortfield=title"
+                tabindex="-1" role="menuitem">Colección CONAF</a> 
+              <a class="dropdown-item"
+                href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=3&amp;sortfield=dateadded" tabindex="-1"
+                role="menuitem">Exposición Observatorios Históricos</a>  
+              <a class="dropdown-item"
+                href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=2&amp;sortfield=dateadded" tabindex="-1"
+                role="menuitem">Exposición Tercer Paisaje</a>  
+              <a class="dropdown-item listmenulink" href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=1" tabindex="-1"
+                role="menuitem">Ver todo</a> 
+            </div> <!-- / .dropdown-menu -->
+          </li>
+          <li class="nav-item dropdown" data-mim-split="lists">
+            <a aria-expanded="false" aria-haspopup="true" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+              href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=0" id="mylistsmenu" role="button"
+              title="Mostrar listas">
+              <i class="fa fa-bookmark fa-fw fa-icon-black" aria-hidden="true"></i> <span class="listslabel">Mis
+                listas</span>
             </a>
-          </div>
+            <div aria-labelledby="mylistsmenu" role="menu" class="dropdown-menu"><a class="dropdown-item"
+                href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=0" tabindex="-1" role="menuitem"><strong>Sus
+                  listas</strong></a><a class="dropdown-item disabled" aria-disabled="true" href="#" tabindex="-1"
+                role="menuitem">No hay listas privadas</a><a class="dropdown-item listmenulink"
+                href="/cgi-bin/koha/opac-shelves.pl?op=add_form" tabindex="-1" role="menuitem">Nueva lista</a></div>
+          </li> <!-- / .nav-item.dropdown --> 
+        </ul> <!-- / .navbar-nav --> 
+        <ul id="members" class="navbar-nav">
+          <li class="nav-item dropdown dropdown-menu-end">
+            <a href="/cgi-bin/koha/opac-user.pl" class="nav-link dropdown-toggle" id="user-menu" data-bs-toggle="dropdown"
+              role="button" aria-haspopup="true" aria-expanded="false"> 
+              <i class="fa-solid fa-user"></i>
+              <span class="userlabel">Bienvenido/a, Nicolás Hidalgo</span>
+            </a>
+            <a tabindex="-1" role="menuitem" class="logout js-hide" href="/cgi-bin/koha/opac-main.pl?logout.x=1"
+              style="display: none;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Salir</a>
+ 
+            <div aria-labelledby="user-menu" role="menu" class="dropdown-menu dropdown-menu-end">
+              <div id="loggedinuser-menu">
+                <p>
+                  <a class="login-link" href="/cgi-bin/koha/opac-user.pl"><span class="loggedinusername"
+                      data-borrowernumber="85" data-branchcode="HIPATIA" data-categorycode="ADM">Su cuenta</span></a>
+                </p> 
+                <p style="display: none;">
+                  <a class="login-link" href="/cgi-bin/koha/opac-search-history.pl" role="menuitem" tabindex="-1"
+                    title="Ver su historial de búsqueda">Historial de búsqueda</a>
+                  <span class="divider-vertical"></span>
+                  <a class="clearsh" href="/cgi-bin/koha/opac-search-history.pl?action=delete"
+                    title="Eliminar historial de búsqueda"><i class="fa-solid fa-xmark"></i> Limpiar</a>
+                </p> 
+                <a tabindex="-1" role="menuitem" class="logout" id="logout"
+                  href="/cgi-bin/koha/opac-main.pl?logout.x=1">Salir</a>
+              </div>
+            </div> 
+          </li>
+          <li class="nav-item search_history moved-top"><a class="nav-link" href="/cgi-bin/koha/opac-search-history.pl"
+              role="menuitem" tabindex="-1" title="Ver su historial de búsqueda">
+                <i class="fa fa-calendar-days fa-fw fa-icon-black" aria-hidden="true"></i><span
+                class="search_history_label">Historial de búsqueda</span></a></li>
+          <!-- Cookie consent button for non logged-in users --> 
+          <li id="mim-a11y-li" class="nav-item dropdown mim-a11y" data-mim-a11y-ready="1">
+            <a href="#" class="nav-link dropdown-toggle" id="mimA11yToggle" role="button" data-bs-toggle="dropdown"
+              aria-haspopup="true" aria-expanded="false" title="Opciones de accesibilidad"
+              aria-label="Opciones de accesibilidad"> 
+              <i class="fa fa-universal-access fa-fw" aria-hidden="true"></i>
+              <span class="mim-a11y-label">Accesibilidad</span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end p-3" aria-labelledby="mimA11yToggle" role="menu"
+              style="min-width:15rem;">
+              <div class="mim-a11y-title">Accesibilidad</div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span id="mimA11ySizeLabel" class="mim-a11y-value">Tamaño de texto: 100%</span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Tamaño de texto">
+                  <button type="button" class="btn btn-outline-secondary" id="mimA11ySmaller" title="Disminuir tipografía"
+                    aria-label="Disminuir tipografía">A−</button>
+                  <button type="button" class="btn btn-outline-secondary" id="mimA11yResetSize"
+                    title="Restablecer tamaño de texto" aria-label="Restablecer tamaño de texto">100%</button>
+                  <button type="button" class="btn btn-outline-secondary" id="mimA11yBigger" title="Aumentar tipografía"
+                    aria-label="Aumentar tipografía">A+</button>
+                </div>
+              </div>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="mimA11yContrast">
+                <label class="form-check-label" for="mimA11yContrast">Alto contraste</label>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="mimA11yResetAll">Restablecer
+                todo</button>
+            </div>
+          </li>
+        </ul> 
+      </nav> <!-- /navbar --> 
+    </div>
+
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col">
+          <div id="opac-main-search" class="mastheadsearch">
+            <form name="searchform" method="get" action="/cgi-bin/koha/opac-search.pl" id="searchform">
+              <div class="row gx-2 align-items-center">
+                <div class="col-sm-auto order-2 order-sm-2">
+                  <label for="masthead_search" class="visually-hidden">Buscar en el catálogo por:</label>
+                  <select name="idx" id="masthead_search" class="form-select">
+                    <option value="">Todo el catálogo</option>
+                    <option value="ti">Título</option>
+                    <option value="au">Autor</option>
+                    <option value="su">Tema</option>
+                    <option value="nb">ISBN</option>
+                    <option value="ns">ISSN</option>
+                    <option value="se">Series</option>
+                    <option value="callnum">Signatura topográfica</option>
+                  </select>
+                </div>
+
+                <div class="col order-4 order-sm-3">
+                  <!-- Hallazgo crítico: un <script> en este campo bloqueó mim.cl vía WAF. Validar también en servidor. -->
+                  <label for="translControl1" class="visually-hidden">Buscar en el catálogo por palabra clave</label>
+                  <input type="search" class="transl1 form-control" id="translControl1" name="q" value=""
+                         maxlength="120" pattern="[^&lt;&gt;]{1,120}"
+                         title="No se permiten etiquetas HTML ni caracteres &lt; o &gt;."
+                         placeholder="Buscar en el catálogo por palabra clave">
+                  <span id="translControl"></span>
+                </div>
+
+                <div class="order-5 col-sm-auto">
+                  <button type="submit" id="searchsubmit" class="btn btn-primary" title="Buscar" aria-label="Buscar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                  </button>
+                </div>
+              </div>
+              <input type="hidden" name="weight_search" value="1">
+            </form>
+          </div><!-- /#opac-main-search -->
         </div>
       </div>
-    </section>
- 
-    <section class="novedades bg-color-beige py-5" id="novedades" aria-labelledby="novedades-title">
-      <div class="container">
-        <div class="row align-items-center mb-4 g-3">
-          <div class="col">
-            <p class="eyebrow mb-1">Actualizado cada semana</p>
-            <h2 class="mainTitle mb-0" id="novedades-title">Adquirido por último</h2>
-          </div>
-          <div class="col-auto">
-            <a class="btn btn-outline-mim" href="#">Ver listado completo</a>
-          </div>
-        </div>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
-          <div class="col"><div class="card h-100 novedades-item"><div class="card-body"><span class="small text-muted d-block">01</span><h3 class="h6 mb-1">Memoria y territorio</h3><span class="small text-muted">2026 · Libro</span></div></div></div>
-          <div class="col"><div class="card h-100 novedades-item"><div class="card-body"><span class="small text-muted d-block">02</span><h3 class="h6 mb-1">Amauta, revista de vanguardia</h3><span class="small text-muted">2026 · Hemeroteca</span></div></div></div>
-          <div class="col"><div class="card h-100 novedades-item"><div class="card-body"><span class="small text-muted d-block">03</span><h3 class="h6 mb-1">Cuadernos de la Granja</h3><span class="small text-muted">2026 · Fanzine</span></div></div></div>
-          <div class="col"><div class="card h-100 novedades-item"><div class="card-body"><span class="small text-muted d-block">04</span><h3 class="h6 mb-1">Archivo sonoro MIM</h3><span class="small text-muted">2026 · Audio</span></div></div></div>
-        </div>
+
+      <div class="row">
+        <ul class="nav" id="moresearches">
+          <li class="nav-item"><a href="/cgi-bin/koha/opac-search.pl">Búsqueda avanzada</a></li>
+          <li class="nav-item"><a href="/cgi-bin/koha/opac-browser.pl">Navegar por jerarquía</a></li>
+          <li class="nav-item"><a href="/cgi-bin/koha/opac-authorities-home.pl">Búsqueda por autoridad</a></li>
+          <li class="nav-item"><a href="/cgi-bin/koha/opac-topissues.pl">Más popular</a></li>
+        </ul>
       </div>
-    </section>
- 
-    <section class="cuenta py-5" id="cuenta" aria-labelledby="cuenta-title">
-      <div class="container">
+    </div>
+
+    <!-- Login form hidden by default, used for modal window -->
+    <div id="loginModal" class="modal" tabindex="-1" role="dialog" aria-labelledby="modalLoginLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title" id="modalLoginLabel">Iniciar sesión</h1>
+            <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+          </div>
+          <form action="/cgi-bin/koha/opac-user.pl" method="post" name="auth" id="modalAuth">
+            <input type="hidden" name="csrf_token"
+              value="b0d7d24a4cbcbafc2e37338577744df9ba57b8e4,3a27e67a1a0be308ce596d5aa9cb8b8a0a1fd9d1,1797514754">
+    
+            <input type="hidden" name="has-search-query" id="has-search-query" value="">
+            <div class="modal-body">
+              <input type="hidden" name="koha_login_context" value="opac">
+              <fieldset class="brief">
+                <div class="local-login">
+    
+                  <label for="muserid">Carné o nombre de usuario:</label>
+                  <input type="text" id="muserid" name="login_userid" autocomplete="off">
+                  <label for="mpassword">Contraseña:</label><input type="password" id="mpassword" name="login_password"
+                    autocomplete="off">
+                  <fieldset class="action">
+                    <input type="hidden" name="op" value="cud-login">
+                    <input class="btn btn-primary" type="submit" value="Ingresar">
+                  </fieldset>
+                </div>
+    
+    
+                <div id="forgotpassword-modal" class="forgotpassword">
+                  <p><a href="/cgi-bin/koha/opac-password-recovery.pl">¿Olvidaste tu contraseña?</a></p>
+                </div>
+    
+    
+              </fieldset>
+    
+            </div>
+          </form> <!-- /#auth -->
+        </div> <!-- /.modal-content -->
+      </div> <!-- /.modal-dialog -->
+    </div>
+
+    <!-- Cookie Consent Bar -->
+    <div id="cookieConsentBar" aria-hidden="true">
+      <div class="consentButtons">
+        <button type="button" class="btn btn-primary consentAcceptEssential">Aceptar cookies esenciales</button>
+        <button aria-label="Hacer clic para ver mas información sobre sus cookies consentidas" class="btn btn-info"
+          id="consentMoreInfo" type="button">Mas información</button>
+      </div>
+    </div>
+    
+    <!-- Cookie consent modal -->
+    <div id="cookieConsentModal" class="modal" tabindex="-1" role="dialog" aria-labelledby="cookieConsentModalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title" id="cookieConsentModalLabel">Política de cookies</h1>
+          </div>
+          <div class="modal-body"> 
+            <div id="consentCookieList"> 
+            </div>
+          </div>
+          <div class="modal-footer">
+            <div class="consentButtons">
+              <button type="button" class="btn btn-primary consentAcceptEssential">Aceptar cookies esenciales</button> 
+              <a type="button" href="#" class="btn btn-secondary consentCloseModal">Cancelar</a>
+            </div>
+          </div>
+        </div> <!-- /.modal-content -->
+      </div> <!-- /.modal-dialog -->
+    </div>
+
+    <div class="main">
+      <nav id="breadcrumbs" aria-label="Breadcrumb" class="breadcrumbs">
+        <div class="container-fluid">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item active">
+              <a href="#" aria-current="page"><span>Inicio</span></a>
+            </li>
+          </ol>
+        </div>
+      </nav>
+
+      <div id="notloggedin" class="container-fluid">
         <div class="row">
-          <div class="col-12 text-center mb-4">
-            <h2 class="mainTitle" id="cuenta-title">Tu cuenta MIM</h2>
-            <hr class="hrMim mx-auto">
-          </div>
-        </div>
-        <div class="row justify-content-center g-5">
-          <div class="col-lg-5">
-            <div class="card h-100">
-              <div class="card-body p-4">
+          <div class="col-12 col-lg-9 order-md-1 maincontent" id="contenido">
+            <h1 class="visually-hidden">Mediateca MIM — Inicio</h1>
+
+            <!-- =====================================================
+                 ENTRADA KOHA: OpacMainUserBlock
+                 Nombre sugerido: Banner home
+                 Copiar en Koha: solo el bloque <div id="mim-home-banner" ...> (sin wrapper simulado)
+                 ===================================================== -->
+            <div class="container-fluid mim-mockup-wrap"><!-- wrapper simulado Koha -->
+              <div class="row">
+                <div class="col">
+                  <!-- === INICIO SNIPPET KOHA === -->
+                  <div id="mim-home-banner" class="mim-block">
+                    <div class="mim-banner rounded-3 p-4 p-lg-5">
+                      <div class="mim-banner__content">
+                        <p class="mim-kicker mb-2">Catálogo de la Mediateca Hipatia</p>
+                        <h2 class="mainTitle mb-3">¿Qué te da curiosidad?</h2>
+                        <p class="mb-4">Explora libros, revistas y fanzines sobre ciencia, arte, naturaleza y tecnología.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                          <a class="btn btn-primary" href="#mim-home-categorias">Explorar colecciones</a>
+                          <a class="btn btn-outline-light mim-btn-outline" href="#mim-home-exhibiciones">Listas de exhibiciones</a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- === FIN SNIPPET KOHA === -->
+                </div>
+              </div>
+            </div>
+
+            <!-- =====================================================
+                 ENTRADA KOHA: OpacMainUserBlock
+                 Nombre sugerido: Lista de exhibiciones
+                 Copiar en Koha: solo el bloque <div id="mim-home-exhibiciones" ...>
+                 Dinámico (1B): mismo reporte SQL público (data-mim-report-id).
+                 Filtro: data-mim-category="exhibicion" (prefijo Exposición/Exhibición en shelfname).
+                 Fallback (3A): contenido estático se mantiene si falla JS/reporte.
+                 ===================================================== -->
+            <div class="container-fluid mim-mockup-wrap"><!-- wrapper simulado Koha -->
+              <div class="row">
+                <div class="col">
+                  <!-- === INICIO SNIPPET KOHA === -->
+                  <div id="mim-home-exhibiciones" class="mim-block py-3" data-mim-dynamic="shelves" data-mim-category="exhibicion" data-mim-report-id="1" data-mim-shelves="14,11,10,5,3,2">
+                    <div class="mim-section-head text-center">
+                      <h2 class="mainTitle">Exhibiciones</h2>
+                      <hr class="mim-hr mx-auto">
+                      <p class="text-muted mb-0">Explora las exhibiciones y muestras de la mediateca.</p>
+                    </div>
+
+                    <div class="row row-cols-2 row-cols-md-3 g-3 g-lg-4" data-mim-render="shelves">
+                      <!-- Fallback estático (3A). Imagen: diccionario JS por shelfnumber (5A) o cover Koha (cover_biblionumber). -->
+                      <div class="col">
+                        <a class="mim-cat-card" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=3&amp;sortfield=dateadded">
+                          <div class="mim-cat-card__cover"><img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&amp;fit=crop&amp;w=540&amp;h=654&amp;q=80" alt="Observatorios históricos" loading="lazy"></div>
+                          <div class="mim-cat-card__body"><h3 class="mim-cat-card__title">Exposición Observatorios Históricos</h3><p class="mim-cat-card__meta">Exposición · material documental</p></div>
+                        </a>
+                      </div>
+                      <div class="col">
+                        <a class="mim-cat-card" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=2&amp;sortfield=dateadded">
+                          <div class="mim-cat-card__cover"><img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&amp;fit=crop&amp;w=540&amp;h=654&amp;q=80" alt="Tercer paisaje, exposición" loading="lazy"></div>
+                          <div class="mim-cat-card__body"><h3 class="mim-cat-card__title">Exposición Tercer Paisaje</h3><p class="mim-cat-card__meta">Exposición · archivo visual</p></div>
+                        </a>
+                      </div>
+                      <div class="col">
+                        <a class="mim-cat-card mim-cat-card--more" href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=1">
+                          <div class="mim-cat-card__cover"><span class="mim-cat-card__more">Ver todas las exhibiciones</span></div></a>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- === FIN SNIPPET KOHA === -->
+                </div>
+              </div>
+            </div>
+
+            <!-- =====================================================
+                 ENTRADA KOHA: OpacMainUserBlock
+                 Nombre sugerido: Colecciones (permanentes por ccode / 952$8)
+                 Copiar en Koha: solo el bloque <div id="mim-home-categorias" ...>
+                 Dinámico: reporte SQL público por data-mim-report-id (ccode). Fallback: enlaces permanentes por ccode.
+                 ===================================================== -->
+            <div class="container-fluid mim-mockup-wrap"><!-- wrapper simulado Koha -->
+              <div class="row">
+                <div class="col">
+                  <!-- === INICIO SNIPPET KOHA === -->
+                  <div id="mim-home-categorias" class="mim-block py-3" data-mim-dynamic="ccode-collections" data-mim-report-id="3" data-mim-ccodes="COL.AST,CFZN,COL.GEN,COL.INF,COL.CN,MIM">
+                    <div class="mim-section-head text-center">
+                      <h2 class="mainTitle">Colecciones</h2>
+                      <hr class="mim-hr mx-auto">
+                      <p class="text-muted mb-0">Colecciones permanentes de la Mediateca. Cada tarjeta enlaza a su código de colección (ccode).</p>
+                    </div>
+
+                    <div class="row row-cols-2 row-cols-md-3 g-3 g-lg-4" data-mim-render="ccode-collections">
+                      <!-- Fallback estático (3A) con enlaces permanentes por ccode (952$8) -->
+                      <div class="col"><a class="mim-cat-card" href="/cgi-bin/koha/opac-search.pl?limit=ccode:COL.AST"><div class="mim-cat-card__cover"><img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&amp;fit=crop&amp;w=540&amp;h=654&amp;q=80" alt="Colección Cultura Astronómica" loading="lazy"></div><div class="mim-cat-card__body"><h3 class="mim-cat-card__title">Colección Cultura Astronómica</h3><p class="mim-cat-card__meta">Ver colección</p></div></a></div>
+                      <div class="col"><a class="mim-cat-card" href="/cgi-bin/koha/opac-search.pl?limit=ccode:CFZN"><div class="mim-cat-card__cover"><img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&amp;fit=crop&amp;w=540&amp;h=654&amp;q=80" alt="Colección Fanzinoteca" loading="lazy"></div><div class="mim-cat-card__body"><h3 class="mim-cat-card__title">Colección Fanzinoteca</h3><p class="mim-cat-card__meta">Ver colección</p></div></a></div>
+                      <div class="col"><a class="mim-cat-card" href="/cgi-bin/koha/opac-search.pl?limit=ccode:COL.GEN"><div class="mim-cat-card__cover"><img src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&amp;fit=crop&amp;w=540&amp;h=654&amp;q=80" alt="Colección General" loading="lazy"></div><div class="mim-cat-card__body"><h3 class="mim-cat-card__title">Colección General</h3><p class="mim-cat-card__meta">Ver colección</p></div></a></div>
+                      <div class="col"><a class="mim-cat-card" href="/cgi-bin/koha/opac-search.pl?limit=ccode:COL.INF"><div class="mim-cat-card__cover"><img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&amp;fit=crop&amp;w=540&amp;h=654&amp;q=80" alt="Colección Infantil" loading="lazy"></div><div class="mim-cat-card__body"><h3 class="mim-cat-card__title">Colección Infantil</h3><p class="mim-cat-card__meta">Ver colección</p></div></a></div>
+                      <div class="col"><a class="mim-cat-card" href="/cgi-bin/koha/opac-search.pl?limit=ccode:COL.CN"><div class="mim-cat-card__cover"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&amp;fit=crop&amp;w=540&amp;h=654&amp;q=80" alt="Colección Cultura Natural" loading="lazy"></div><div class="mim-cat-card__body"><h3 class="mim-cat-card__title">Colección Cultura Natural</h3><p class="mim-cat-card__meta">Ver colección</p></div></a></div>
+                      <div class="col"><a class="mim-cat-card" href="/cgi-bin/koha/opac-search.pl?limit=ccode:MIM"><div class="mim-cat-card__cover"><img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&amp;fit=crop&amp;w=540&amp;h=654&amp;q=80" alt="Colección MIM Ediciones" loading="lazy"></div><div class="mim-cat-card__body"><h3 class="mim-cat-card__title">Colección MIM Ediciones</h3><p class="mim-cat-card__meta">Ver colección</p></div></a></div>
+                      <div class="col"><a class="mim-cat-card mim-cat-card--more" href="/cgi-bin/koha/opac-search.pl"><div class="mim-cat-card__cover"><span class="mim-cat-card__more">Ver todas las colecciones</span></div></a></div>
+                    </div>
+                  </div>
+                  <!-- === FIN SNIPPET KOHA === -->
+                </div>
+              </div>
+            </div>
+
+            <!-- =====================================================
+                 ENTRADA KOHA: OpacMainUserBlock
+                 Nombre sugerido: Temas
+                 Copiar en Koha: solo el bloque <div id="mim-home-temas" ...>
+                 Dinámico (2A): temas curados en opacuserjs.js (MIM_SUBJECTS.temas). idx=su (4A).
+                 Fallback (3A): contenido estático se mantiene si falla JS.
+                 ===================================================== -->
+            <div class="container-fluid mim-mockup-wrap"><!-- wrapper simulado Koha -->
+              <div class="row">
+                <div class="col">
+                  <!-- === INICIO SNIPPET KOHA === -->
+                  <div id="mim-home-temas" class="mim-block py-3" data-mim-dynamic="subjects" data-mim-subjects="temas">
+                    <div class="mim-section-head">
+                      <h2 class="mainTitle">Temas</h2>
+                      <hr class="mim-hr">
+                      <p class="text-muted mb-0">Explora el catálogo por temas.</p>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2" data-mim-render="subjects" aria-label="Temas de búsqueda sugeridos">
+                      <!-- Fallback estático (3A) -->
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=arte">Arte</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=ciencia">Ciencia</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=memoria">Memoria</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=patrimonio">Patrimonio</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=infancia">Infancia</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=astronom%C3%ADa">Astronomía</a>
+                    </div>
+                  </div>
+                  <!-- === FIN SNIPPET KOHA === -->
+                </div>
+              </div>
+            </div>
+
+            <!-- =====================================================
+                 ENTRADA KOHA: OpacMainUserBlock
+                 Nombre sugerido: Géneros y formatos
+                 Copiar en Koha: solo el bloque <div id="mim-home-generos" ...>
+                 Dinámico (2A): curados en opacuserjs.js (MIM_SUBJECTS.generos). idx=su (4A).
+                 Fallback (3A): contenido estático se mantiene si falla JS.
+                 ===================================================== -->
+            <div class="container-fluid mim-mockup-wrap"><!-- wrapper simulado Koha -->
+              <div class="row">
+                <div class="col">
+                  <!-- === INICIO SNIPPET KOHA === -->
+                  <div id="mim-home-generos" class="mim-block py-3" data-mim-dynamic="subjects" data-mim-subjects="generos">
+                    <div class="mim-section-head">
+                      <h2 class="mainTitle">Géneros y formatos</h2>
+                      <hr class="mim-hr">
+                      <p class="text-muted mb-0">Explora el catálogo por géneros y formatos.</p>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2" data-mim-render="subjects" aria-label="Géneros y formatos sugeridos">
+                      <!-- Fallback estático (3A) -->
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=novela">Novela</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=ciencia+ficci%C3%B3n">Ciencia ficción</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=cuento">Cuento</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=poes%C3%ADa">Poesía</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=historieta">Historieta</a>
+                      <a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=fanzine">Fanzine</a>
+                    </div>
+                  </div>
+                  <!-- === FIN SNIPPET KOHA === -->
+                </div>
+              </div>
+            </div>
+
+            <!-- =====================================================
+                 NOVEDADES / ADQUISICIONES: NATIVO KOHA
+                 No insertar bloque custom. Koha mostrará aquí su contenido
+                 nativo (noticias, adquisiciones o listas) según configuración.
+                 ===================================================== -->
+
+          </div> <!-- / .maincontent -->
+
+          <div class="col-12 col-lg-3 order-md-2" id="cuenta">
+            <div id="login">
+              <form action="/cgi-bin/koha/opac-user.pl" method="post" name="auth" id="auth" autocomplete="off">
+                <input type="hidden" name="koha_login_context" value="opac">
+                <fieldset class="brief">
+                  <legend>Inicia sesión en tu cuenta:</legend>
+                  <div class="local-login">
+                    <label for="userid">Nº de carné o nombre de usuario:</label>
+                    <input class="form-control" type="text" id="userid" name="login_userid" autocomplete="off">
+                    <label for="password">Contraseña:</label>
+                    <input class="form-control" type="password" id="password" name="login_password" autocomplete="off">
+                    <fieldset class="action">
+                      <input type="hidden" name="op" value="cud-login">
+                      <input type="submit" value="Iniciar sesión" class="btn btn-primary">
+                    </fieldset>
+                  </div>
+                  <div id="forgotpassword-main" class="forgotpassword">
+                    <p><a href="/cgi-bin/koha/opac-password-recovery.pl">¿Olvidó su contraseña?</a></p>
+                  </div>
+                </fieldset>
+              </form>
+            </div>
+
+            <div class="card mt-4">
+              <div class="card-body">
                 <p class="eyebrow mb-1">Acceso único</p>
-                <h3 class="mainPretitle mb-3">Ingresa a la mediateca</h3>
-                <form action="#" method="post">
-                  <div class="mb-3">
-                    <label class="form-label small fw-bold" for="email">Correo electrónico</label>
-                    <input class="form-control" id="email" name="email" type="email" autocomplete="username" required>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label small fw-bold" for="clave">Contraseña</label>
-                    <input class="form-control" id="clave" name="clave" type="password" autocomplete="current-password" required>
-                  </div>
-                  <button class="btn btn-outline-mim" type="submit">Ingresar</button>
-                </form>
-                <p class="small text-muted mt-3 mb-0">El mismo acceso para reservas, listas y fichas.</p>
+                <h2 class="mainPretitle h5 mb-2">Tu cuenta MIM</h2>
+                <p class="small mb-3">Usa el mismo acceso del portal MIM para revisar tu cuenta, historial y préstamos.</p>
+                <a class="btn btn-outline-mim btn-sm" href="https://portal.mim.cl/centro-de-cuentas">Ir al portal</a>
               </div>
             </div>
           </div>
-          <div class="col-lg-5 border-left ps-lg-5">
-            <h3 class="mainPretitle">Tus listas</h3>
-            <p>Guarda registros, arma tus propias colecciones y retoma dónde lo dejaste.</p>
-            <hr class="my-4">
-            <h3 class="mainPretitle">¿Todavía no tienes cuenta?</h3>
-            <p>Creala en un minuto para reservar y gestionar tus listas.</p>
-            <a class="btn btn-outline-mim" href="https://portal.mim.cl/centro-de-cuentas/registro">Crear cuenta</a> 
+        </div> <!-- /.row -->
+      </div> <!-- /.container-fluid -->
+    </div> <!-- /.main -->
+ 
+    <!-- =====================================================
+          FOOTER (opaccredits)
+          ===================================================== -->
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col">  
+          <div id="opaccredits"> 
+            <div class="default_item"> 
+              <div class="default_body">
+                <!-- === INICIO SNIPPET FOOTER === -->
+                <footer>
+                  <section class="py-4 text-white">
+                    <div class="container py-5">
+                      <div class="row">
+                        <div class="col-sm-4 col-lg-3 text-center text-sm-start"><img
+                            src="https://portal.mim.cl/mim/logo-mim-negativo.png" class="img-fluid logo-vertical"
+                            alt="Logo MIM Museo Interactivo Mirador" /></div>
+                        <div class="col-sm-8 col-lg-3"><a href="https://portal.mim.cl"><strong>BOLETER&Iacute;A VIRTUAL</strong></a>
+                          <ul class="mt-3 list-unstyled text-uppercase">
+                            <li class="mb-1"><a href="https://portal.mim.cl/comprar-entradas">Compra de entradas</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/comprar-mimbresia">Compra de mimbres&iacute;as</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/comprar-giftcard">Compra de giftcards</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/reagendar-entradas">Reagendar entradas</a></li>
+                          </ul>
+                        </div>
+                        <div class="col-sm-6 col-lg-3"><a href="https://portal.mim.cl/centro-de-cuentas"> <strong>CENTRO DE
+                              CUENTAS</strong> </a>
+                          <ul class="mt-3 list-unstyled text-uppercase">
+                            <li class="mb-1"><a href="https://portal.mim.cl/centro-de-cuentas">Iniciar sesi&oacute;n</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/centro-de-cuentas/registro/delegaciones">Registro para
+                                reservas</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/centro-de-cuentas/registro">Registro p&uacute;blico
+                                general</a></li>
+                          </ul>
+                        </div>
+                        <div class="col-sm-6 col-lg-3"><a href="https://mim.cl/planifica-tu-visita" target="_blank"
+                            rel="noopener"><strong>PREPARA TU VISITA</strong></a>
+                          <ul class="mt-3 list-unstyled text-uppercase">
+                            <li class="mb-1"><a href="https://mim.cl/planifica-tu-visita" target="_blank" rel="noopener">PLANIFICA TU
+                                VISITA</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/terminos-y-condiciones">T&Eacute;RMINOS Y CONDICIONES DE
+                                SERVICIO</a></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="bg-white">
+                    <div class="container text-center">
+                      <div class="row pt-5 justify-content-center">
+                        <div class="col-lg-9">
+                          <div class="row justify-content-center">
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-mincap.svg" class="logoFooter"
+                                alt="Logo Ministerio de las culturas y las artes" /></div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-transparencia.svg" class="logoFooter"
+                                alt="Logo Consejo para la transparencia" />
+                            </div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-ley-lobby.svg" class="logoFooter"
+                                alt="Logo Plataforma Ley del Lobby" /></div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-compliance.svg" class="logoFooter"
+                                alt="Logo Compliance Prevención del Délito" /></div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-p.acceso.svg" class="logoFooter"
+                                alt="Logo Políticas de Acceso" /></div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/40h-mesa-de-trabajo-1.png" class="logoFooter"
+                                alt="Logo Sello 40 horas" /></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="container py-5">
+                      <div class="row">
+                        <address class="col-12 text-center text-dark">
+                          <strong class="fw-bold">
+                            Avenida Punta Arenas 6711, La Granja, Santiago - Chile
+                          </strong> | +56 228 288 000 / +56 228 288 020
+                        </address>
+                      </div>
+                    </div>
+                  </section>
+                </footer>
+                <!-- === FIN SNIPPET FOOTER === -->
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- Sección 3 del análisis: vista de ficha con acciones aclaradas. -->
-    <section class="ficha pb-5" id="resultados" aria-labelledby="ficha-title">
-      <div class="container">
-        <div class="row">
-          <div class="col-12 text-center mb-4">
-            <h2 class="mainTitle" id="ficha-title">Vista de ficha</h2>
-            <hr class="hrMim mx-auto">
-          </div>
-        </div>
-        <div class="row g-4">
-          <div class="col-lg-8">
-            <div class="card h-100">
-              <div class="card-body p-4">
-                <ul class="nav nav-tabs" role="tablist" aria-label="Vistas del registro">
-                  <li class="nav-item" role="presentation"><button class="nav-link active" type="button" role="tab" aria-selected="true">Vista normal</button></li>
-                  <li class="nav-item" role="presentation"><button class="nav-link" type="button" role="tab" aria-selected="false">Vista MARC</button></li>
-                  <li class="nav-item" role="presentation"><button class="nav-link" type="button" role="tab" aria-selected="false">Vista ISBD</button></li>
-                </ul>
-                <h3 class="mt-4 mb-1">Memoria y territorio</h3>
-                <p class="small text-muted">Libro · Museo Interactivo Mirador · 2026 · Signatura tipográfica MIM 980.3 M4</p>
-                <p>Descripción breve del recurso, clasificación y enlaces a recursos en línea. La vista normal se muestra por defecto; las vistas técnicas quedan en segundo plano.</p>
-                <ul class="nav nav-tabs mt-4" role="tablist" aria-label="Secciones de la ficha">
-                  <li class="nav-item" role="presentation"><button class="nav-link active" type="button" role="tab" aria-selected="true">Participaciones</button></li>
-                  <li class="nav-item" role="presentation"><button class="nav-link" type="button" role="tab" aria-selected="false">Comentarios</button></li>
-                  <li class="nav-item" role="presentation"><button class="nav-link" type="button" role="tab" aria-selected="false">Imágenes</button></li>
-                </ul>
-                <p class="small text-muted mt-3 mb-0">Disponibilidad: 1 ejemplar en sala · 1 en préstamo.</p>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4">
-            <div class="card">
-              <div class="card-body p-4 d-grid gap-2">
-                <a class="btn btn-outline-mim" href="#cuenta">
-                  <i class="bi bi-bookmark-fill"></i> Retención
+  </div> <!-- /#wrapper -->
+
+  <!-- footer original oculto -->
+  <footer id="changelanguage" class="navbar navbar-expand navbar-light bg-light noprint">
+    <div class="container-fluid">
+      <div class="collapse navbar-collapse">
+
+        <div id="header_langmenu">
+          <ul class="navbar-nav">
+            <li class="nav-item dropup">
+
+              <a aria-expanded="false" aria-haspopup="true" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+                href="#" id="langmenu" role="button" title="Cambiar de idioma">
+                <i class="fa-solid fa-flag"></i>  <span class="langlabel">Idiomas</span> <b class="caret"></b></a>
+              <div aria-labelledby="langmenu" role="menu" class="dropdown-menu"> 
+
+                <a class="dropdown-item menu-inactive" href="#" tabindex="-1" role="menuitem">
+
+                  Español
+                  &nbsp;<i class="fa-solid fa-check"></i>
                 </a> 
-                <button class="btn btn-outline-mim" type="button">
-                  <i class="bi bi-printer-fill"></i> Imprimir Ficha Técnica
-                </button>
-                <button class="btn btn-outline-mim" type="button">
-                  <i class="bi bi-chat-right-quote-fill"></i>
-                  Citar 
-                </button>
-                <button class="btn btn-outline-mim" type="button">
-                  <i class="bi bi-save-fill"></i>
-                  Guardar en listas 
-                </button>
-                <label class="form-label small fw-bold mt-3 mb-0" for="formato">
-                  <i class="bi bi-save-fill"></i>
-                  Guardar registro 
-                </label>
-                <select class="form-select" id="formato">
-                  <option>MARCXML</option>
-                  <option>ISO 2709</option>
-                  <option>JSON</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+                <a class="dropdown-item" href="/cgi-bin/koha/opac-changelanguage.pl?language=en" tabindex="-1"
+                  role="menuitem">
 
-  </main>
+                  English
 
-  <footer>
-    <section class="bg-color-purple color-beige py-4">
-      <div class="container py-5">
-        <div class="row">
-          <div class="col-sm-4 col-lg-3 text-center text-sm-start mb-4">
-            <img src="https://portal.mim.cl/mim/logo-mim-negativo.png" alt="MIM" class="img-fluid logo-vertical">
-          </div>
-          <div class="col-sm-8 col-lg-3 mb-4">
-            <a href="#"><strong>BOLETERÍA VIRTUAL</strong></a>
-            <ul class="mt-3 list-unstyled text-uppercase">
-              <li class="mb-1"><a href="https://portal.mim.cl/comprar-entradas">Compra de entradas</a></li>
-              <li class="mb-1"><a href="https://portal.mim.cl/comprar-mimbresia">Compra de mimbresías</a></li>
-              <li class="mb-1"><a href="https://portal.mim.cl/comprar-giftcard">Compra de giftcards</a></li>
-              <li class="mb-1"><a href="https://portal.mim.cl/reagendar-entradas">Reagendar entradas</a></li>
-            </ul>
-          </div>
-          <div class="col-sm-6 col-lg-3 mb-4">
-            <a href="#cuenta"><strong>CENTRO DE CUENTAS</strong></a>
-            <ul class="mt-3 list-unstyled text-uppercase">
-              <li class="mb-1"><a href="#cuenta">Iniciar sesión</a></li>
-              <li class="mb-1"><a href="https://portal.mim.cl/centro-de-cuentas/registro/delegaciones">Registro para reservas</a></li>
-              <li class="mb-1"><a href="https://portal.mim.cl/centro-de-cuentas/registro">Registro público general</a></li>
-            </ul>
-          </div>
-          <div class="col-sm-6 col-lg-3 mb-4">
-            <a href="https://mim.cl/planifica-tu-visita"><strong>PREPARA TU VISITA</strong></a>
-            <ul class="mt-3 list-unstyled text-uppercase">
-              <li class="mb-1"><a href="https://mim.cl/planifica-tu-visita">PLANIFICA TU VISITA</a></li>
-              <li class="mb-1"><a href="#buscador">POLÍTICA DE COOKIES</a></li>
-              <li class="mb-1"><a href="https://portal.mim.cl/terminos-y-condiciones">TÉRMINOS Y CONDICIONES DE SERVICIO</a></li>
-            </ul>
-          </div>
+                </a> 
+              </div> <!-- /# .dropdown-menu -->
+            </li> <!-- / .dropdown -->
+            <li class="divider-vertical" aria-hidden="false"></li>
+          </ul> <!-- /.navbar-nav -->
+        </div> <!-- /#header_langmenu --> 
+        <div class="navbar-nav flex-grow-1">
+
+          <a id="report_a_problem" class="nav-link" href="/cgi-bin/koha/opac-reportproblem.pl"> 
+            <i class="fa-solid fa-triangle-exclamation fa-icon-footer" aria-hidden="true"></i>
+            <span class="report_a_problem_text">Informar de un problema</span>
+          </a> 
+          <a id="cookieConsentFooter" class="nav-link" href="#">
+            <i class="fa-solid fa-cookie fa-icon-footer" aria-hidden="true"></i>
+            <span class="cookieConsentFooter_text">Cookies</span>
+          </a>
+
         </div>
-      </div>
-    </section>
+
+        <!-- /.navbar-nav -->
+      </div> <!-- /.collapse.navbar-collapse -->
+    </div> <!-- /.container-fluid -->
   </footer>
 
+  <!-- Javascript includes -->
+  <!-- <script src="/opac-tmpl/lib/jquery/jquery-3.6.0.min_24.1103000.js"></script>
+  <script src="/opac-tmpl/lib/jquery/jquery-migrate-3.3.2.min_24.1103000.js"></script>  -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- 
+  <script src="/opac-tmpl/lib/fontfaceobserver/fontfaceobserver.min_24.1103000.js"></script>
+  <script src="/opac-tmpl/lib/enquire/enquire.min_24.1103000.js"></script> -->
+
+  <!-- Preview: carga JS de Koha (accesibilidad + home dinámica). En GitHub Pages no existe /svc/report, así que colecciones usan fallback estático; temas se renderizan desde MIM_SUBJECTS. -->
+  <script src="opacuserjs.js?v=11"></script>
+  <button id="backtotop" class="btn btn-primary" aria-label="Volver al inicio" style="display: none;">
+    <i class="bi bi-arrow-up-short" aria-hidden="true" title="Desplazarse al inicio de la página"></i></button>
 </body>
 </html>
