@@ -203,17 +203,19 @@
 })();
 
 /* =========================================================
-   3) Home dinámica
-   Colecciones por ccode (952$8), exhibiciones por virtualshelves y
-   temas/géneros curados; consume reportes SQL con fallback estático.
+   3) Home dinámica y OpacNavRight
+   Colecciones por ccode (952$8), exhibiciones por virtualshelves,
+   temas/géneros y novedades en opacnavright; consume reportes
+   SQL. Carga con skeleton; en error/vacío muestra mensaje + reintento.
    ========================================================= */
 (function () {
   'use strict';
 
-  var MIM_SUBJECTS = {
-    temas: ['Arte', 'Ciencia', 'Memoria', 'Patrimonio', 'Infancia', 'Astronomía'],
-    generos: ['Novela', 'Ciencia ficción', 'Cuento', 'Poesía', 'Historieta', 'Fanzine']
-  };
+  // Evita ejecutar dos veces la carga del home si el JS se inyecta duplicado
+  if (window.__mimHomeInitStarted) return;
+  window.__mimHomeInitStarted = true;
+
+  var REPORT_IN_FLIGHT = {};
   var DEFAULT_SHELVES = [14, 11, 10, 5, 3, 2];
   var DEFAULT_CCODES = ['COL.AST', 'CFZN', 'COL.GEN', 'COL.INF', 'COL.CN', 'MIM'];
 
@@ -282,14 +284,26 @@
     return out.length ? out : DEFAULT_CCODES.slice();
   }
 
+  function clearReportCache(id) {
+    try {
+      window.sessionStorage.removeItem(`mim_report_v3_${id}`);
+      window.sessionStorage.removeItem(`mim_report_v2_${id}`); // limpia caché de versión anterior
+    } catch (e) { /* sin cache */ }
+    delete REPORT_IN_FLIGHT[id];
+  }
+
   function fetchReport(id) {
-    var key = `mim_report_${id}`;
+    var key = `mim_report_v3_${id}`;
     try {
       var cached = window.sessionStorage.getItem(key);
       if (cached) return Promise.resolve(JSON.parse(cached));
     } catch (e) { /* sin cache */ }
 
-    return fetch(`/cgi-bin/koha/svc/report?id=${encodeURIComponent(id)}`, {
+    // Deduplica peticiones en vuelo: dos bloques o dos cargas del JS
+    // nunca disparan dos veces el mismo reporte.
+    if (REPORT_IN_FLIGHT[id]) return REPORT_IN_FLIGHT[id];
+
+    var promise = fetch(`/opac//cgi-bin/koha/svc/report?id=${encodeURIComponent(id)}`, {
       credentials: 'same-origin',
       headers: { 'Accept': 'application/json' }
     }).then(function (res) {
@@ -299,6 +313,31 @@
       try { window.sessionStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* sin cache */ }
       return data;
     });
+
+    REPORT_IN_FLIGHT[id] = promise;
+    var release = function () { delete REPORT_IN_FLIGHT[id]; };
+    promise.then(release, release);
+    return promise;
+  }
+
+  // Imagen completa (sin thumbnail=1): prioriza cover_imagenumber del SQL;
+  // si no hay fila en cover_images, usa biblionumber sin miniatura.
+  function buildHighResCoverUrl(item, fallbackBiblio) {
+    var rawImgNum = item && (item.cover_imagenumber != null ? item.cover_imagenumber : item.imagenumber);
+    var imageNumber = parseInt(rawImgNum, 10);
+    if (!isNaN(imageNumber) && imageNumber > 0) {
+      return `/cgi-bin/koha/opac-image.pl?imagenumber=${encodeURIComponent(imageNumber)}`;
+    }
+
+    var rawBiblio = fallbackBiblio != null
+      ? fallbackBiblio
+      : (item && (item.cover_biblionumber != null ? item.cover_biblionumber : item.biblionumber_cover));
+    var biblioId = parseInt(rawBiblio, 10);
+    if (!isNaN(biblioId) && biblioId > 0) {
+      return `/cgi-bin/koha/opac-image.pl?biblionumber=${encodeURIComponent(biblioId)}`;
+    }
+
+    return null;
   }
 
   function normalizeRows(data) {
@@ -306,9 +345,24 @@
     if (Array.isArray(data)) {
       if (data.length && Array.isArray(data[0])) {
         rows = data.map(function (r) {
-          // soporta: shelves (5 cols) o ccodes (4 cols)
-          if (r.length >= 5) return { shelfnumber: r[0], shelfname: r[1], total_items: r[2], cover_biblionumber: r[3], categoria_lista: r[4] };
-          return { ccode: r[0], coleccion: r[1], total_registros: r[2], cover_biblionumber: r[3] };
+          // shelves: 6 cols (con cover_imagenumber) o 5 cols legacy
+          if (r.length >= 6) {
+            return {
+              shelfnumber: r[0], shelfname: r[1], total_items: r[2],
+              cover_biblionumber: r[3], cover_imagenumber: r[4], categoria_lista: r[5]
+            };
+          }
+          if (r.length === 5 && typeof r[4] === 'string' && isNaN(parseInt(r[4], 10))) {
+            return {
+              shelfnumber: r[0], shelfname: r[1], total_items: r[2],
+              cover_biblionumber: r[3], categoria_lista: r[4]
+            };
+          }
+          // ccodes: 5 cols (con cover_imagenumber) o 4 cols legacy
+          return {
+            ccode: r[0], coleccion: r[1], total_registros: r[2],
+            cover_biblionumber: r[3], cover_imagenumber: r[4]
+          };
         });
       } else {
         rows = data;
@@ -331,27 +385,30 @@
   }
 
   function shelfImage(item, shelfId) {
+    var fallback = MIM_SHELF_IMAGES[shelfId] || MIM_SHELF_IMAGE_DEFAULT;
     var coverBiblio = item && (item.cover_biblionumber != null ? item.cover_biblionumber : item.biblionumber_cover);
-    var coverId = parseInt(coverBiblio, 10);
-    if (!isNaN(coverId) && coverId > 0) {
+    var src = buildHighResCoverUrl(item, coverBiblio);
+    if (src) {
       return {
-        src: `/cgi-bin/koha/opac-image.pl?thumbnail=1&biblionumber=${encodeURIComponent(coverId)}`,
-        alt: (item && item.shelfname ? item.shelfname : 'Colección Mediateca MIM')
+        src: src,
+        alt: (item && item.shelfname ? item.shelfname : fallback.alt),
+        fallbackSrc: fallback.src
       };
     }
-    return MIM_SHELF_IMAGES[shelfId] || MIM_SHELF_IMAGE_DEFAULT;
+    return { src: fallback.src, alt: fallback.alt, fallbackSrc: fallback.src };
   }
 
   function ccodeImage(item, code) {
-    var coverBiblio = item && item.cover_biblionumber;
-    var coverId = parseInt(coverBiblio, 10);
-    if (!isNaN(coverId) && coverId > 0) {
+    var fallback = MIM_CCODE_IMAGES[code] || MIM_CCODE_IMAGE_DEFAULT;
+    var src = buildHighResCoverUrl(item, item && item.cover_biblionumber);
+    if (src) {
       return {
-        src: `/cgi-bin/koha/opac-image.pl?thumbnail=1&biblionumber=${encodeURIComponent(coverId)}`,
-        alt: (item && (item.coleccion || item.lib) ? (item.coleccion || item.lib) : 'Colección Mediateca MIM')
+        src: src,
+        alt: (item && (item.coleccion || item.lib) ? (item.coleccion || item.lib) : fallback.alt),
+        fallbackSrc: fallback.src
       };
     }
-    return MIM_CCODE_IMAGES[code] || MIM_CCODE_IMAGE_DEFAULT;
+    return { src: fallback.src, alt: fallback.alt, fallbackSrc: fallback.src };
   }
 
   function renderShelves(rows, whitelist, categoryFilter) {
@@ -365,7 +422,8 @@
         shelfname: row.shelfname != null ? row.shelfname : row[1],
         total_items: row.total_items != null ? row.total_items : row[2],
         cover_biblionumber: row.cover_biblionumber != null ? row.cover_biblionumber : row[3],
-        categoria_lista: row.categoria_lista != null ? row.categoria_lista : row[4]
+        cover_imagenumber: row.cover_imagenumber != null ? row.cover_imagenumber : row[4],
+        categoria_lista: row.categoria_lista != null ? row.categoria_lista : (row[5] != null ? row[5] : row[4])
       };
     }
 
@@ -388,7 +446,7 @@
         <div class="col-6 col-md-4 col-xl-3">
           <a class="mim-cat-card" href="${href}">
             <div class="mim-cat-card__cover">
-              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy">
+              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy" data-mim-fallback-src="${escapeHtml(img.fallbackSrc || '')}">
             </div>
             <div class="mim-cat-card__body">
               <p class="mim-cat-card__title">${name}</p>
@@ -423,7 +481,8 @@
         ccode: rowCode,
         coleccion: row.coleccion != null ? row.coleccion : (row.lib_opac || row.lib || row[1]),
         total_registros: row.total_registros != null ? row.total_registros : row[2],
-        cover_biblionumber: row.cover_biblionumber != null ? row.cover_biblionumber : row[3]
+        cover_biblionumber: row.cover_biblionumber != null ? row.cover_biblionumber : row[3],
+        cover_imagenumber: row.cover_imagenumber != null ? row.cover_imagenumber : row[4]
       };
     }
 
@@ -441,7 +500,7 @@
         <div class="col-6 col-md-4 col-xl-3">
           <a class="mim-cat-card" href="${href}">
             <div class="mim-cat-card__cover">
-              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(label)}" loading="lazy">
+              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(label)}" loading="lazy" data-mim-fallback-src="${escapeHtml(img.fallbackSrc || '')}">
             </div>
             <div class="mim-cat-card__body">
               <p class="mim-cat-card__title">${label}</p>
@@ -463,14 +522,302 @@
     return html;
   }
 
-  function renderSubjects(subjects) {
+  function normalizeSubjectRows(data) {
+    var rows = [];
+    if (Array.isArray(data)) {
+      if (data.length && Array.isArray(data[0])) {
+        rows = data.map(function (r) {
+          return {
+            label: String(r[0] == null ? '' : r[0]).trim(),
+            count: parseInt(r[1], 10)
+          };
+        });
+      } else {
+        rows = data.map(function (r) {
+          if (typeof r === 'string' || typeof r === 'number') {
+            return { label: String(r).trim(), count: null };
+          }
+          return {
+            label: String((r && (r.label || r.tema || r.name || r.subject)) || '').trim(),
+            count: parseInt(r && (r.count || r.total_registros || r.total), 10)
+          };
+        });
+      }
+    } else if (data && Array.isArray(data.data)) {
+      rows = normalizeSubjectRows(data.data);
+    } else if (data && Array.isArray(data.rows)) {
+      rows = normalizeSubjectRows(data.rows);
+    }
+    return rows.filter(function (r) { return r.label !== ''; });
+  }
+
+  function renderSubjects(rows, limit) {
     var html = '';
-    for (var i = 0; i < subjects.length; i++) {
-      var label = String(subjects[i] || '').trim();
+    var shown = 0;
+    for (var i = 0; i < rows.length && shown < limit; i++) {
+      var label = String((rows[i] && rows[i].label) || '').trim();
       if (!label) continue;
       html += `<a class="mim-tag" href="/cgi-bin/koha/opac-search.pl?idx=su&amp;q=${encodeURIComponent(label)}">${escapeHtml(label)}</a>`;
+      shown++;
     }
     return html;
+  }
+
+  function renderSkeletonTags(count) {
+    var total = count > 0 ? count : 12;
+    var html = '';
+    for (var i = 0; i < total; i++) {
+      html += '<span class="mim-tag mim-tag--skeleton mim-skeleton-line" aria-hidden="true">&nbsp;</span>';
+    }
+    return html;
+  }
+
+  function renderSkeletonCards(count, moreLabel) {
+    var total = count > 0 ? count : 6;
+    var html = '';
+    for (var i = 0; i < total; i++) {
+      html += `
+        <div class="col-6 col-md-4 col-xl-3">
+          <div class="mim-cat-card mim-cat-card--skeleton" aria-hidden="true">
+            <div class="mim-cat-card__cover"></div>
+            <div class="mim-cat-card__body">
+              <p class="mim-cat-card__title mim-skeleton-line">&nbsp;</p>
+              <p class="mim-cat-card__meta mim-skeleton-line">&nbsp;</p>
+            </div>
+          </div>
+        </div>`;
+    }
+    html += `
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="mim-cat-card mim-cat-card--more mim-cat-card--skeleton" aria-hidden="true">
+          <div class="mim-cat-card__cover">
+            <span class="mim-cat-card__more">${escapeHtml(moreLabel || 'Ver más')}</span>
+          </div>
+        </div>
+      </div>`;
+    return html;
+  }
+
+  function renderNovedadesSkeleton(count) {
+    var total = count > 0 ? count : 3;
+    var html = '';
+    for (var i = 0; i < total; i++) {
+      html += `
+        <article class="mim-novedades__item mim-novedades__item--skeleton" aria-hidden="true">
+          <div class="mim-novedades__link">
+            <span class="mim-novedades__cover mim-skeleton-block"></span>
+            <span class="mim-novedades__title mim-skeleton-line">&nbsp;</span>
+            <span class="mim-novedades__desc mim-skeleton-line">&nbsp;</span>
+            <span class="mim-novedades__desc mim-skeleton-line mim-novedades__desc--short">&nbsp;</span>
+            <span class="mim-novedades__go mim-skeleton-line">&nbsp;</span>
+          </div>
+        </article>`;
+    }
+    return html;
+  }
+
+  function renderLoadError(type, onRetry) {
+    var wrap = document.createElement('div');
+    wrap.className = 'col-12 mim-load-error' + (type === 'novedades' ? ' mim-load-error--novedades' : '');
+
+    var msg = document.createElement('p');
+    msg.className = 'mim-load-error__message';
+    msg.textContent = 'No se pudo cargar esta sección.';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-outline-mim btn-sm';
+    btn.textContent = 'Reintentar';
+    btn.addEventListener('click', function () { onRetry(); });
+
+    wrap.appendChild(msg);
+    wrap.appendChild(btn);
+    return wrap;
+  }
+
+  function showLoadError(container, type, onRetry) {
+    container.innerHTML = '';
+    container.appendChild(renderLoadError(type, onRetry));
+  }
+
+  function truncateText(value, max) {
+    var text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+    if (text.length <= max) return text;
+    var cut = text.slice(0, max - 1).replace(/\s+\S*$/, '');
+    return (cut || text.slice(0, max - 1)) + '…';
+  }
+
+  function normalizeNovedadesRows(data) {
+    var rows = [];
+    if (Array.isArray(data)) {
+      if (data.length && Array.isArray(data[0])) {
+        rows = data.map(function (r) {
+          if (r.length >= 7) {
+            return {
+              biblionumber: r[0],
+              titulo: r[1],
+              autor: r[2],
+              descripcion: r[3],
+              cover_biblionumber: r[4],
+              cover_imagenumber: r[5],
+              fecha_lista: r[6]
+            };
+          }
+          return {
+            biblionumber: r[0],
+            titulo: r[1],
+            autor: r[2],
+            descripcion: r[3],
+            cover_biblionumber: r[4],
+            fecha_lista: r[5]
+          };
+        });
+      } else {
+        rows = data;
+      }
+    } else if (data && Array.isArray(data.data)) {
+      rows = normalizeNovedadesRows(data.data);
+    } else if (data && Array.isArray(data.rows)) {
+      rows = normalizeNovedadesRows(data.rows);
+    }
+    return rows;
+  }
+
+  function novedadImage(item) {
+    var coverBiblio = item && item.cover_biblionumber != null ? item.cover_biblionumber : (item && item.biblionumber);
+    return buildHighResCoverUrl(item, coverBiblio) || MIM_SHELF_IMAGE_DEFAULT.src;
+  }
+
+  function renderNovedades(rows, limit) {
+    var html = '';
+    var shown = 0;
+    for (var i = 0; i < rows.length && shown < limit; i++) {
+      var item = rows[i] || {};
+      var id = parseInt(item.biblionumber, 10);
+      if (isNaN(id) || id <= 0) continue;
+
+      var rawTitle = truncateText(item.titulo || item.title || '', 90);
+      var rawDesc = truncateText(item.descripcion || item.abstract || '', 140);
+      var title = escapeHtml(rawTitle || `Registro ${id}`);
+      var alt = escapeHtml(rawTitle ? `Portada de ${rawTitle}` : 'Portada del registro');
+      var descHtml = rawDesc ? `\n          <span class="mim-novedades__desc">${escapeHtml(rawDesc)}</span>` : '';
+
+      html += `
+        <article class="mim-novedades__item">
+          <a class="mim-novedades__link" href="/cgi-bin/koha/opac-detail.pl?biblionumber=${encodeURIComponent(id)}">
+            <span class="mim-novedades__cover"><img src="${escapeHtml(novedadImage(item))}" alt="${alt}" loading="lazy" data-mim-fallback-src="${escapeHtml(MIM_SHELF_IMAGE_DEFAULT.src)}"></span>
+            <span class="mim-novedades__title">${title}</span>${descHtml}
+            <span class="mim-novedades__go">Ver ficha</span>
+          </a>
+        </article>`;
+      shown++;
+    }
+    return html;
+  }
+
+  function bindFallbackImages(container, selector, defaultSrc) {
+    var images = container.querySelectorAll(selector);
+    Array.prototype.forEach.call(images, function (img) {
+      img.addEventListener('error', function () {
+        if (img.getAttribute('data-mim-fallback') === '1') return;
+        var fallback = img.getAttribute('data-mim-fallback-src') || defaultSrc;
+        if (!fallback || img.src === fallback) return;
+        img.setAttribute('data-mim-fallback', '1');
+        img.src = fallback;
+      });
+    });
+  }
+
+  function bindNovedadImages(container) {
+    bindFallbackImages(container, '.mim-novedades__cover img', MIM_SHELF_IMAGE_DEFAULT.src);
+  }
+
+  function loadNovedadesBlock(block) {
+    var container = block.querySelector('[data-mim-render="novedades"]');
+    if (!container) return;
+
+    var reportId = String(block.getAttribute('data-mim-report-id') || '').trim();
+    var limit = parseInt(block.getAttribute('data-mim-limit'), 10);
+    if (isNaN(limit) || limit < 1) limit = 3;
+
+    // Vista previa local del skeleton: data-mim-report-id="skeleton"
+    if (reportId === 'skeleton') {
+      container.innerHTML = renderNovedadesSkeleton(limit);
+      return;
+    }
+
+    var retry = function () {
+      clearReportCache(reportId);
+      loadNovedadesBlock(block);
+    };
+
+    if (!/^\d+$/.test(reportId)) {
+      showLoadError(container, 'novedades', retry);
+      return;
+    }
+
+    container.innerHTML = renderNovedadesSkeleton(limit);
+
+    fetchReport(reportId).then(function (data) {
+      var html = renderNovedades(normalizeNovedadesRows(data), limit);
+      if (!html) {
+        showLoadError(container, 'novedades', retry);
+        return;
+      }
+      container.innerHTML = html;
+      bindNovedadImages(container);
+    }).catch(function (err) {
+      if (window.console && console.error) console.error('MIM novedades:', err);
+      showLoadError(container, 'novedades', retry);
+    });
+  }
+
+  function initNovedades() {
+    var blocks = document.querySelectorAll('[data-mim-dynamic="novedades"]');
+    if (!blocks || !blocks.length) return;
+    Array.prototype.forEach.call(blocks, function (block) { loadNovedadesBlock(block); });
+  }
+
+  function loadShelfGroup(reportId, targets) {
+    if (reportId === 'skeleton') {
+      for (var p = 0; p < targets.length; p++) {
+        var previewLabel = targets[p].category === 'exhibicion' ? 'Ver todas las exhibiciones' : 'Ver todas las listas';
+        targets[p].container.innerHTML = renderSkeletonCards(targets[p].skeletonCount, previewLabel);
+      }
+      return;
+    }
+
+    var retry = function () {
+      clearReportCache(reportId);
+      loadShelfGroup(reportId, targets);
+    };
+
+    for (var s = 0; s < targets.length; s++) {
+      var skeletonLabel = targets[s].category === 'exhibicion' ? 'Ver todas las exhibiciones' : 'Ver todas las listas';
+      targets[s].container.innerHTML = renderSkeletonCards(targets[s].skeletonCount, skeletonLabel);
+    }
+
+    if (!/^\d+$/.test(reportId)) {
+      for (var e = 0; e < targets.length; e++) showLoadError(targets[e].container, 'cards', retry);
+      return;
+    }
+
+    fetchReport(reportId).then(function (data) {
+      var rows = normalizeRows(data);
+      for (var t = 0; t < targets.length; t++) {
+        var target = targets[t];
+        var html = renderShelves(rows, target.whitelist, target.category);
+        if (html) {
+          target.container.innerHTML = html;
+          bindFallbackImages(target.container, '.mim-cat-card__cover img', MIM_SHELF_IMAGE_DEFAULT.src);
+        } else {
+          showLoadError(target.container, 'cards', retry);
+        }
+      }
+    }).catch(function (err) {
+      if (window.console && console.error) console.error('MIM shelves:', err);
+      for (var t = 0; t < targets.length; t++) showLoadError(targets[t].container, 'cards', retry);
+    });
   }
 
   function initShelves() {
@@ -482,75 +829,117 @@
       var block = blocks[i];
       var reportId = String(block.getAttribute('data-mim-report-id') || '').trim();
       var container = block.querySelector('[data-mim-render="shelves"]');
-      if (!container || !reportId || !/^\d+$/.test(reportId)) continue;
+      if (!container || (!/^\d+$/.test(reportId) && reportId !== 'skeleton')) continue;
       if (!groups[reportId]) groups[reportId] = [];
+      var whitelist = parseWhitelist(block.getAttribute('data-mim-shelves'));
+      var skeletonCount = parseInt(block.getAttribute('data-mim-skeleton-count'), 10);
       groups[reportId].push({
         container: container,
-        whitelist: parseWhitelist(block.getAttribute('data-mim-shelves')),
+        whitelist: whitelist,
+        skeletonCount: (!isNaN(skeletonCount) && skeletonCount > 0) ? skeletonCount : whitelist.length,
         category: String(block.getAttribute('data-mim-category') || '').toLowerCase()
       });
     }
 
     Object.keys(groups).forEach(function (reportId) {
-      fetchReport(reportId).then(function (data) {
-        var rows = normalizeRows(data);
-        var targets = groups[reportId];
-        for (var t = 0; t < targets.length; t++) {
-          var target = targets[t];
-          var html = renderShelves(rows, target.whitelist, target.category);
-          if (html) target.container.innerHTML = html;
-        }
-      }).catch(function (err) {
-        if (window.console && console.error) console.error('MIM shelves:', err);
-      });
+      loadShelfGroup(reportId, groups[reportId]);
+    });
+  }
+
+  function loadCcodeBlock(block) {
+    var container = block.querySelector('[data-mim-render="ccode-collections"]');
+    if (!container) return;
+    var whitelist = parseCcodeList(block.getAttribute('data-mim-ccodes'));
+    var reportId = String(block.getAttribute('data-mim-report-id') || '').trim();
+
+    // Vista previa local del skeleton: data-mim-report-id="skeleton"
+    if (reportId === 'skeleton') {
+      container.innerHTML = renderSkeletonCards(whitelist.length, 'Ver todas las colecciones');
+      return;
+    }
+
+    var retry = function () {
+      clearReportCache(reportId);
+      loadCcodeBlock(block);
+    };
+
+    if (!/^\d+$/.test(reportId)) {
+      showLoadError(container, 'cards', retry);
+      return;
+    }
+
+    container.innerHTML = renderSkeletonCards(whitelist.length, 'Ver todas las colecciones');
+
+    fetchReport(reportId).then(function (data) {
+      var rows = normalizeRows(data);
+      var html = renderCcodeCollections(rows, whitelist);
+      if (html) {
+        container.innerHTML = html;
+        bindFallbackImages(container, '.mim-cat-card__cover img', MIM_CCODE_IMAGE_DEFAULT.src);
+      } else {
+        showLoadError(container, 'cards', retry);
+      }
+    }).catch(function (err) {
+      if (window.console && console.error) console.error('MIM ccode collections:', err);
+      showLoadError(container, 'cards', retry);
     });
   }
 
   function initCcodeCollections() {
     var blocks = document.querySelectorAll('[data-mim-dynamic="ccode-collections"]');
     if (!blocks || !blocks.length) return;
+    Array.prototype.forEach.call(blocks, function (block) { loadCcodeBlock(block); });
+  }
 
-    Array.prototype.forEach.call(blocks, function (block) {
-      var container = block.querySelector('[data-mim-render="ccode-collections"]');
-      if (!container) return;
-      var whitelist = parseCcodeList(block.getAttribute('data-mim-ccodes'));
-      var reportId = String(block.getAttribute('data-mim-report-id') || '').trim();
+  function loadSubjectsBlock(block) {
+    var container = block.querySelector('[data-mim-render="subjects"]');
+    if (!container) return;
+    var reportId = String(block.getAttribute('data-mim-report-id') || '').trim();
+    var limit = parseInt(block.getAttribute('data-mim-limit'), 10);
+    if (isNaN(limit) || limit < 1) limit = 12;
 
-      // Fallback: render desde whitelist local (enlaces permanentes por ccode) si no hay reporte
-      if (!reportId || !/^\d+$/.test(reportId)) {
-        container.innerHTML = renderCcodeCollections([], whitelist);
+    // Vista previa local del skeleton: data-mim-report-id="skeleton"
+    if (reportId === 'skeleton') {
+      container.innerHTML = renderSkeletonTags(limit);
+      return;
+    }
+
+    var retry = function () {
+      clearReportCache(reportId);
+      loadSubjectsBlock(block);
+    };
+
+    if (!/^\d+$/.test(reportId)) {
+      showLoadError(container, 'cards', retry);
+      return;
+    }
+
+    container.innerHTML = renderSkeletonTags(limit);
+
+    fetchReport(reportId).then(function (data) {
+      var html = renderSubjects(normalizeSubjectRows(data), limit);
+      if (!html) {
+        showLoadError(container, 'cards', retry);
         return;
       }
-
-      fetchReport(reportId).then(function (data) {
-        var rows = normalizeRows(data);
-        var html = renderCcodeCollections(rows, whitelist);
-        if (html) container.innerHTML = html;
-      }).catch(function (err) {
-        if (window.console && console.error) console.error('MIM ccode collections:', err);
-        container.innerHTML = renderCcodeCollections([], whitelist); // fallback con enlaces permanentes
-      });
+      container.innerHTML = html;
+    }).catch(function (err) {
+      if (window.console && console.error) console.error('MIM subjects:', err);
+      showLoadError(container, 'cards', retry);
     });
   }
 
   function initSubjects() {
     var blocks = document.querySelectorAll('[data-mim-dynamic="subjects"]');
     if (!blocks || !blocks.length) return;
-    for (var i = 0; i < blocks.length; i++) {
-      var block = blocks[i];
-      var container = block.querySelector('[data-mim-render="subjects"]');
-      if (!container) continue;
-      var key = String(block.getAttribute('data-mim-subjects') || 'temas').toLowerCase();
-      var list = MIM_SUBJECTS[key] || MIM_SUBJECTS.temas || [];
-      var html = renderSubjects(list);
-      if (html) container.innerHTML = html;
-    }
+    Array.prototype.forEach.call(blocks, function (block) { loadSubjectsBlock(block); });
   }
 
   function init() {
     initSubjects();
     initShelves();
     initCcodeCollections();
+    initNovedades();
   }
 
   if (document.readyState === 'loading') {
@@ -629,8 +1018,13 @@
     var legend = document.querySelector('#login legend');
     if (legend && /ingrese a su cuenta/i.test(legend.textContent)) legend.textContent = 'Ingresar a tu cuenta';
 
-    var forgot = document.querySelector('#forgotpassword-main a, .forgotpassword a[href*="password-recovery"]');
-    if (forgot && /olvid/i.test(forgot.textContent)) forgot.textContent = '¿Olvidaste tu contraseña?';
+    var links = document.querySelectorAll('a[href*="opac-password-recovery.pl"]');
+    Array.prototype.forEach.call(links, function (el) {
+      if (/olvid/i.test(el.textContent)) {
+        el.textContent = '¿Olvidaste tu contraseña?';
+        el.setAttribute('aria-label', '¿Olvidaste tu contraseña?');
+      }
+    });
 
     var loginLabel = document.querySelector('a.loginModal-trigger .userlabel');
     if (loginLabel) loginLabel.textContent = 'Ingresar a tu cuenta';

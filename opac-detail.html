@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <title>Detalle del registro - Mediateca Hipatia Koha</title> 
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="generator" content="Koha">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Maqueta estática de la Mediateca MIM sobre Koha OPAC.">
+  <meta name="robots" content="noindex">
+  <link rel="shortcut icon" href="https://portal.mim.cl/mim/logo-mim.png" type="image/png">
+  <!-- estilos de koha y librerias -->
+  <link rel="stylesheet" href="opac_24.css">
+  <!-- iconos -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"> 
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <!-- estilos personalizados openusercss -->
+  <link rel="stylesheet" href="opacusercss.css?v=17">
+</head>
+
+<body id="opac-detail" class="branch-HIPATIA">
+  <button id="scrolltocontent">Saltar al contenido principal</button>
+  <div id="wrapper">
+
+    <div id="header-region" class="noprint">
+      <nav class="navbar navbar-expand">
+        <div id="logo">
+          <a class="navbar-brand" href="/cgi-bin/koha/opac-main.pl">
+            Mediateca Hipatia </a>
+        </div> 
+        <ul id="cart-list-nav" class="navbar-nav"> 
+          <li class="divider-vertical"></li> 
+          <li class="nav-item dropdown">
+            <a aria-expanded="false" aria-haspopup="true"
+              aria-label="Mostrar desplegable con información detallada de lista" class="nav-link dropdown-toggle"
+              data-bs-toggle="dropdown" href="/cgi-bin/koha/opac-shelves.pl" id="listsmenu" role="button"
+              title="Mostrar colecciones">
+              <i class="fa fa-list fa-fw fa-icon-black" aria-hidden="true"></i> 
+              <span
+                class="listslabel">Colecciones</span></a>
+            <div aria-labelledby="listsmenu" role="menu" class="dropdown-menu"> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=1" tabindex="-1"
+                role="menuitem"><strong>Listas públicas</strong></a> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=14&amp;sortfield=title"
+                tabindex="-1" role="menuitem">Colección Mediación</a> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=11&amp;sortfield=title"
+                tabindex="-1" role="menuitem">Novedades Diciembre</a> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=10&amp;sortfield=title"
+                tabindex="-1" role="menuitem">Colección Fanzinoteca</a> 
+              <a class="dropdown-item" href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=5&amp;sortfield=title"
+                tabindex="-1" role="menuitem">Colección CONAF</a> 
+              <a class="dropdown-item"
+                href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=3&amp;sortfield=dateadded" tabindex="-1"
+                role="menuitem">Exposición Observatorios Históricos</a>  
+              <a class="dropdown-item"
+                href="/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=2&amp;sortfield=dateadded" tabindex="-1"
+                role="menuitem">Exposición Tercer Paisaje</a>  
+              <a class="dropdown-item listmenulink" href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=1" tabindex="-1"
+                role="menuitem">Ver todo</a> 
+            </div> <!-- / .dropdown-menu -->
+          </li>
+          <li class="nav-item dropdown" data-mim-split="lists">
+            <a aria-expanded="false" aria-haspopup="true" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+              href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=0" id="mylistsmenu" role="button"
+              title="Mostrar listas">
+              <i class="fa fa-bookmark fa-fw fa-icon-black" aria-hidden="true"></i> <span class="listslabel">Mis
+                listas</span>
+            </a>
+            <div aria-labelledby="mylistsmenu" role="menu" class="dropdown-menu"><a class="dropdown-item"
+                href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=0" tabindex="-1" role="menuitem"><strong>Sus
+                  listas</strong></a><a class="dropdown-item disabled" aria-disabled="true" href="#" tabindex="-1"
+                role="menuitem">No hay listas privadas</a><a class="dropdown-item listmenulink"
+                href="/cgi-bin/koha/opac-shelves.pl?op=add_form" tabindex="-1" role="menuitem">Nueva lista</a></div>
+          </li> <!-- / .nav-item.dropdown --> 
+        </ul> <!-- / .navbar-nav --> 
+        <ul id="members" class="navbar-nav">
+          <li class="nav-item dropdown dropdown-menu-end">
+            <a href="/cgi-bin/koha/opac-user.pl" class="nav-link dropdown-toggle" id="user-menu" data-bs-toggle="dropdown"
+              role="button" aria-haspopup="true" aria-expanded="false"> 
+              <i class="fa-solid fa-user"></i>
+              <span class="userlabel">Bienvenido/a, Nicolás Hidalgo</span>
+            </a>
+            <a tabindex="-1" role="menuitem" class="logout js-hide" href="/cgi-bin/koha/opac-main.pl?logout.x=1"
+              style="display: none;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Salir</a>
+ 
+            <div aria-labelledby="user-menu" role="menu" class="dropdown-menu dropdown-menu-end">
+              <div id="loggedinuser-menu">
+                <p>
+                  <a class="login-link" href="/cgi-bin/koha/opac-user.pl"><span class="loggedinusername"
+                      data-borrowernumber="85" data-branchcode="HIPATIA" data-categorycode="ADM">Su cuenta</span></a>
+                </p> 
+                <p style="display: none;">
+                  <a class="login-link" href="/cgi-bin/koha/opac-search-history.pl" role="menuitem" tabindex="-1"
+                    title="Ver su historial de búsqueda">Historial de búsqueda</a>
+                  <span class="divider-vertical"></span>
+                  <a class="clearsh" href="/cgi-bin/koha/opac-search-history.pl?action=delete"
+                    title="Eliminar historial de búsqueda"><i class="fa-solid fa-xmark"></i> Limpiar</a>
+                </p> 
+                <a tabindex="-1" role="menuitem" class="logout" id="logout"
+                  href="/cgi-bin/koha/opac-main.pl?logout.x=1">Salir</a>
+              </div>
+            </div> 
+          </li>
+          <li class="nav-item search_history moved-top"><a class="nav-link" href="/cgi-bin/koha/opac-search-history.pl"
+              role="menuitem" tabindex="-1" title="Ver su historial de búsqueda">
+                <i class="fa fa-calendar-days fa-fw fa-icon-black" aria-hidden="true"></i><span
+                class="search_history_label">Historial de búsqueda</span></a></li>
+          <!-- Cookie consent button for non logged-in users --> 
+          <li id="mim-a11y-li" class="nav-item dropdown mim-a11y" data-mim-a11y-ready="1">
+            <a href="#" class="nav-link dropdown-toggle" id="mimA11yToggle" role="button" data-bs-toggle="dropdown"
+              aria-haspopup="true" aria-expanded="false" title="Opciones de accesibilidad"
+              aria-label="Opciones de accesibilidad"> 
+              <i class="fa fa-universal-access fa-fw" aria-hidden="true"></i>
+              <span class="mim-a11y-label">Accesibilidad</span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end p-3" aria-labelledby="mimA11yToggle" role="menu"
+              style="min-width:15rem;">
+              <div class="mim-a11y-title">Accesibilidad</div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span id="mimA11ySizeLabel" class="mim-a11y-value">Tamaño de texto: 100%</span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Tamaño de texto">
+                  <button type="button" class="btn btn-outline-secondary" id="mimA11ySmaller" title="Disminuir tipografía"
+                    aria-label="Disminuir tipografía">A−</button>
+                  <button type="button" class="btn btn-outline-secondary" id="mimA11yResetSize"
+                    title="Restablecer tamaño de texto" aria-label="Restablecer tamaño de texto">100%</button>
+                  <button type="button" class="btn btn-outline-secondary" id="mimA11yBigger" title="Aumentar tipografía"
+                    aria-label="Aumentar tipografía">A+</button>
+                </div>
+              </div>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="mimA11yContrast">
+                <label class="form-check-label" for="mimA11yContrast">Alto contraste</label>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="mimA11yResetAll">Restablecer
+                todo</button>
+            </div>
+          </li>
+        </ul> 
+      </nav> <!-- /navbar --> 
+    </div>
+
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col">
+          <div id="opac-main-search" class="mastheadsearch">
+            <form name="searchform" method="get" action="/cgi-bin/koha/opac-search.pl" id="searchform">
+              <div class="row gx-2 align-items-center">
+                <div class="col-sm-auto order-2 order-sm-2">
+                  <label for="masthead_search" class="visually-hidden">Buscar en el catálogo por:</label>
+                  <select name="idx" id="masthead_search" class="form-select">
+                    <option value="">Todo el catálogo</option>
+                    <option value="ti">Título</option>
+                    <option value="au">Autor</option>
+                    <option value="su">Tema</option>
+                    <option value="nb">ISBN</option>
+                    <option value="ns">ISSN</option>
+                    <option value="se">Series</option>
+                    <option value="callnum">Signatura topográfica</option>
+                  </select>
+                </div>
+
+                <div class="col order-4 order-sm-3">
+                  <!-- Hallazgo crítico: un <script> en este campo bloqueó mim.cl vía WAF. Validar también en servidor. -->
+                  <label for="translControl1" class="visually-hidden">Buscar en el catálogo por palabra clave</label>
+                  <input type="search" class="transl1 form-control" id="translControl1" name="q" value=""
+                         maxlength="120" pattern="[^&lt;&gt;]{1,120}"
+                         title="No se permiten etiquetas HTML ni caracteres &lt; o &gt;."
+                         placeholder="Buscar en el catálogo por palabra clave">
+                  <span id="translControl"></span>
+                </div>
+
+                <div class="order-5 col-sm-auto">
+                  <button type="submit" id="searchsubmit" class="btn btn-primary" title="Buscar" aria-label="Buscar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                  </button>
+                </div>
+              </div>
+              <input type="hidden" name="weight_search" value="1">
+            </form>
+          </div><!-- /#opac-main-search -->
+        </div>
+      </div>
+
+      <div class="row">
+        <ul class="nav" id="moresearches">
+          <li class="nav-item"><a href="/cgi-bin/koha/opac-search.pl">Búsqueda avanzada</a></li>
+          <li class="nav-item"><a href="/cgi-bin/koha/opac-browser.pl">Navegar por jerarquía</a></li>
+          <li class="nav-item"><a href="/cgi-bin/koha/opac-authorities-home.pl">Búsqueda por autoridad</a></li>
+          <li class="nav-item"><a href="/cgi-bin/koha/opac-topissues.pl">Más popular</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Login form hidden by default, used for modal window -->
+    <div id="loginModal" class="modal" tabindex="-1" role="dialog" aria-labelledby="modalLoginLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title" id="modalLoginLabel">Iniciar sesión</h1>
+            <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+          </div>
+          <form action="/cgi-bin/koha/opac-user.pl" method="post" name="auth" id="modalAuth">
+            <input type="hidden" name="csrf_token"
+              value="b0d7d24a4cbcbafc2e37338577744df9ba57b8e4,3a27e67a1a0be308ce596d5aa9cb8b8a0a1fd9d1,1797514754">
+    
+            <input type="hidden" name="has-search-query" id="has-search-query" value="">
+            <div class="modal-body">
+              <input type="hidden" name="koha_login_context" value="opac">
+              <fieldset class="brief">
+                <div class="local-login">
+    
+                  <label for="muserid">Carné o nombre de usuario:</label>
+                  <input type="text" id="muserid" name="login_userid" autocomplete="off">
+                  <label for="mpassword">Contraseña:</label><input type="password" id="mpassword" name="login_password"
+                    autocomplete="off">
+                  <fieldset class="action">
+                    <input type="hidden" name="op" value="cud-login">
+                    <input class="btn btn-primary" type="submit" value="Ingresar">
+                  </fieldset>
+                </div>
+    
+    
+                <div id="forgotpassword-modal" class="forgotpassword">
+                  <p><a href="/cgi-bin/koha/opac-password-recovery.pl">¿Olvidaste tu contraseña?</a></p>
+                </div>
+    
+    
+              </fieldset>
+    
+            </div>
+          </form> <!-- /#auth -->
+        </div> <!-- /.modal-content -->
+      </div> <!-- /.modal-dialog -->
+    </div>
+
+    <!-- Cookie Consent Bar -->
+    <div id="cookieConsentBar" aria-hidden="true">
+      <div class="consentButtons">
+        <button type="button" class="btn btn-primary consentAcceptEssential">Aceptar cookies esenciales</button>
+        <button aria-label="Hacer clic para ver mas información sobre sus cookies consentidas" class="btn btn-info"
+          id="consentMoreInfo" type="button">Mas información</button>
+      </div>
+    </div>
+    
+    <!-- Cookie consent modal -->
+    <div id="cookieConsentModal" class="modal" tabindex="-1" role="dialog" aria-labelledby="cookieConsentModalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title" id="cookieConsentModalLabel">Política de cookies</h1>
+          </div>
+          <div class="modal-body"> 
+            <div id="consentCookieList"> 
+            </div>
+          </div>
+          <div class="modal-footer">
+            <div class="consentButtons">
+              <button type="button" class="btn btn-primary consentAcceptEssential">Aceptar cookies esenciales</button> 
+              <a type="button" href="#" class="btn btn-secondary consentCloseModal">Cancelar</a>
+            </div>
+          </div>
+        </div> <!-- /.modal-content -->
+      </div> <!-- /.modal-dialog -->
+    </div>
+
+    <div class="main">
+      <nav id="breadcrumbs" aria-label="Breadcrumb" class="breadcrumbs">
+        <div class="container-fluid">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="index.html"><span>Inicio</span></a></li>
+            <li class="breadcrumb-item"><a href="opac-search.html"><span>Resultados de búsqueda</span></a></li>
+            <li class="breadcrumb-item active"><a href="#" aria-current="page"><span>Detalle del registro</span></a></li>
+          </ol>
+        </div>
+      </nav>
+
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col">
+            <p class="text-muted small mb-3">Maqueta estática de referencia visual. En Koha este contenido lo genera <code>opac-detail.pl</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-lg-9">
+            <div id="catalogue_detail_biblio" class="maincontent" data-biblionumber="1887">
+
+              <div class="bookcover">
+                <div id="biblio-cover-slider" class="cover-slider" data-isbn="">
+                  <div class="cover-image local-coverimg" style="display:block;">
+                    <a href="#" title="Imagen de cubierta local">
+                      <img alt="Imagen de cubierta local" src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=480&h=640&q=80">
+                    </a>
+                    <div class="hint">Imagen de cubierta local</div>
+                  </div>
+                </div>
+              </div>
+
+              <abbr class="unapi-id" title="koha:biblionumber:1887"></abbr>
+
+              <div id="views">
+                <span class="view current-view"><span id="Normalview"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Vista normal</span></span>
+                <span class="view"><a id="MARCview" class="btn btn-link" href="#"><i class="fa-solid fa-rectangle-list" aria-hidden="true"></i> Vista MARC</a></span>
+                <span class="view"><a id="ISBDview" class="btn btn-link" href="#"><i class="fa fa-list-ul" aria-hidden="true"></i> Vista ISBD</a></span>
+              </div>
+
+              <div class="record" vocab="http://schema.org/" typeof="CreativeWork Producto" resource="#registro">
+                <h1 class="title" property="name">Cómo dibujar una casa / <span class="title_resp_stmt">Antonia Muñoz.</span></h1>
+                <span class="results_summary description"><span class="label">Descripción: </span><span property="description">Fanzine de 8 caras</span></span>
+                <span class="results_summary ddc"><span class="label">Clasificación CDD: </span><ul class="resource_list"><li>22</li></ul></span>
+                <span class="results_summary online_resources"><span class="label">Recursos en línea: </span><ul class="resource_list"><li><a property="url" href="#" target="_blank">Accede al Fanzine aquí</a></li></ul></span>
+                <span class="results_summary lists"><span class="label">Lista(s) en las que aparece este ítem: </span><a href="#">Colección Fanzinoteca</a></span>
+              </div>
+
+              <div class="results_summary ratings" id="rating-1887">
+                <span id="rating_text" class="rating_text">Valoración media: 0.0 (0 votos)</span>
+              </div>
+
+            </div>
+
+            <div id="bibliodescriptions" class="toptabs">
+              <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <a href="#holdings_panel" class="nav-link active" id="holdings-tab" data-bs-toggle="tab" data-bs-target="#holdings_panel" role="tab" aria-controls="holdings_panel" aria-selected="true">
+                    <span>Existencias</span> ( 1 )
+                  </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <a href="#comments_panel" class="nav-link" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments_panel" role="tab" aria-controls="comments_panel" aria-selected="false" tabindex="-1">
+                    <span>Comentarios ( 0 )</span>
+                  </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <a href="#images_panel" class="nav-link" id="images-tab" data-bs-toggle="tab" data-bs-target="#images_panel" role="tab" aria-controls="images_panel" aria-selected="false" tabindex="-1">
+                    <span>Imágenes</span>
+                  </a>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                <div role="tabpanel" class="tab-pane active show" id="holdings_panel" aria-labelledby="holdings-tab">
+                  <div id="holdingst_wrapper" class="dt-container">
+                    <table class="table table-bordered table-striped dataTable dtr-column" id="holdingst" style="width:100%;">
+                      <caption class="sr-only">Existencias</caption>
+                      <thead>
+                        <tr>
+                          <th id="item_itemtype">Tipo de ítem</th>
+                          <th id="item_current_location">Biblioteca actual</th>
+                          <th id="item_ccode">Colección</th>
+                          <th id="item_callnumber">Signatura topográfica</th>
+                          <th id="item_copy">Copia número</th>
+                          <th id="item_status">Estado</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr vocab="http://schema.org/" typeof="Offer">
+                          <td class="itype"><span class="itypetext">Libro</span></td>
+                          <td class="location" property="seller"><span>Mediateca Hipatia</span> <span class="shelvingloc"></span></td>
+                          <td class="collection">Fanzinoteca</td>
+                          <td class="call_no" property="sku">FZN C735</td>
+                          <td class="copynumber">c.1</td>
+                          <td class="status"><span class="item-status available">Disponible</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div role="tabpanel" class="tab-pane" id="comments_panel" aria-labelledby="comments-tab">
+                  <div id="newcomment"></div>
+                  <p>No hay comentarios en este titulo.</p>
+                  <div id="addcomment"><a href="#" class="edit_comment">Agregue sus comentarios en este título.</a></div>
+                </div>
+
+                <div role="tabpanel" class="tab-pane" id="images_panel" aria-labelledby="images-tab">
+                  <p>Haga clic en una imagen para verla en el visor de imágenes</p>
+                  <a href="#" title="Imagen de cubierta local">
+                    <img alt="Imagen de cubierta local" src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=240&h=320&q=80">
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div id="ulactioncontainer">
+
+              <div class="nav_results">
+                <div class="l_Results">
+                  <a href="#" id="a_listResults"><i class="fa fa-bars" aria-hidden="true"></i> Navegar resultados</a>
+                  <a href="#" class="close_pagination"><i class="fa fa-times" aria-hidden="true"></i> Cerrar</a>
+                </div>
+                <div class="pg_menu">
+                  <div class="pg_link left_results"><span>Previo</span></div>
+                  <div class="pg_link back_results"><a href="opac-search.html" title="Volver a la lista de resultados de búsqueda">Volver a resultados</a></div>
+                  <div class="pg_link right_results"><a href="#" title="Ver: Neurodivergencias y discapacidades">Siguiente <i class="fa fa-angle-double-right" aria-hidden="true"></i></a></div>
+                </div>
+                <div class="results-pagination">
+                  <div class="nav_pages">
+                    <ul id="listResults">
+                      <li class="li_pag_1 highlight"><a class="a_pag" href="opac-detail.html" id="a_pag_1">1</a></li>
+                      <li class="li_pag_2"><a class="a_pag" href="#" id="a_pag_2">2</a></li>
+                      <li class="li_pag_3"><a class="a_pag" href="#" id="a_pag_3">3</a></li>
+                    </ul>
+                  </div>
+                  <div class="pagination_list">
+                    <ul id="ul_pagination_lists">
+                      <li class="highlight" id="li_pag_1"><span class="li_pag_index"><i class="fa fa-arrow-left" aria-hidden="true"></i> 1</span> <a href="opac-detail.html">Cómo dibujar una casa /</a></li>
+                      <li id="li_pag_2"><span class="li_pag_index">2</span> <a href="#">Neurodivergencias y discapacidades</a><br> <span>por</span> Museo Interactivo Mirador (mim)</li>
+                      <li id="li_pag_3"><span class="li_pag_index">3</span> <a href="#">Pueblos originarios /</a><br> <span>por</span> Museo Interactivo Mirador (mim)</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="pagination_footer"><a href="#" class="close_pagination"><i class="fa fa-times" aria-hidden="true"></i> Cerrar</a></div>
+              </div>
+
+              <ul id="action">
+                <li><a class="reserve btn btn-link btn-lg" href="#"><i class="fa fa-fw fa-bookmark" aria-hidden="true"></i> Hacer reserva</a></li>
+                <li><a class="print-large btn btn-link btn-lg" href="#"><i class="fa fa-fw fa-print" aria-hidden="true"></i> Imprimir</a></li>
+                <li><a class="cite btn btn-link btn-lg" href="#"><i class="fa fa-fw fa-quote-left" aria-hidden="true"></i> Citar</a></li>
+                <li><a class="addtoshelf btn btn-link btn-lg" href="#"><i class="fa fa-fw fa-list" aria-hidden="true"></i> Guardar en sus listas</a></li>
+                <li>
+                  <div id="export">
+                    <div class="dropdown">
+                      <a id="format" class="btn btn-link btn-lg dropdown-toggle" data-bs-toggle="dropdown" href="#"><i class="fa fa-fw fa-download" aria-hidden="true"></i> Guardar registro <b class="caret"></b></a>
+                      <div class="dropdown-menu dropdown-menu-end" aria-labelledby="format">
+                        <a class="dropdown-item" href="#"><span>BIBTEX</span></a>
+                        <a class="dropdown-item" href="#"><span>MARCXML</span></a>
+                        <a class="dropdown-item" href="#"><span>RIS</span></a>
+                        <a class="dropdown-item" href="#"><span>ISBD</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div id="moresearches_menu">
+                    <div class="dropdown">
+                      <a id="furthersearches" class="btn btn-link btn-lg dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
+                        <i class="fa fa-fw fa-search" aria-hidden="true"></i> Más búsquedas
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" aria-labelledby="furthersearches">
+                        <div class="dropdown-header">Buscar este título en:</div>
+                        <a href="#">Other Libraries (WorldCat)</a>
+                        <a href="#">Other Databases (Google Scholar)</a>
+                        <a href="#">Open Library (openlibrary.org)</a>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+
+              <div id="social_networks" class="clearfix">
+                <span>Compartir</span>
+                <div><a href="#" id="email" title="Compartir por correo electrónico"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a></div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> <!-- /.main -->
+
+
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col">  
+          <div id="opaccredits"> 
+            <div class="default_item"> 
+              <div class="default_body">
+                <!-- === INICIO SNIPPET FOOTER === -->
+                <footer>
+                  <section class="py-4 text-white">
+                    <div class="container py-5">
+                      <div class="row">
+                        <div class="col-sm-4 col-lg-3 text-center text-sm-start"><img
+                            src="https://portal.mim.cl/mim/logo-mim-negativo.png" class="img-fluid logo-vertical"
+                            alt="Logo MIM Museo Interactivo Mirador" /></div>
+                        <div class="col-sm-8 col-lg-3"><a href="https://portal.mim.cl"><strong>BOLETER&Iacute;A VIRTUAL</strong></a>
+                          <ul class="mt-3 list-unstyled text-uppercase">
+                            <li class="mb-1"><a href="https://portal.mim.cl/comprar-entradas">Compra de entradas</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/comprar-mimbresia">Compra de mimbres&iacute;as</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/comprar-giftcard">Compra de giftcards</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/reagendar-entradas">Reagendar entradas</a></li>
+                          </ul>
+                        </div>
+                        <div class="col-sm-6 col-lg-3"><a href="https://portal.mim.cl/centro-de-cuentas"> <strong>CENTRO DE
+                              CUENTAS</strong> </a>
+                          <ul class="mt-3 list-unstyled text-uppercase">
+                            <li class="mb-1"><a href="https://portal.mim.cl/centro-de-cuentas">Iniciar sesi&oacute;n</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/centro-de-cuentas/registro/delegaciones">Registro para
+                                reservas</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/centro-de-cuentas/registro">Registro p&uacute;blico
+                                general</a></li>
+                          </ul>
+                        </div>
+                        <div class="col-sm-6 col-lg-3"><a href="https://mim.cl/planifica-tu-visita" target="_blank"
+                            rel="noopener"><strong>PREPARA TU VISITA</strong></a>
+                          <ul class="mt-3 list-unstyled text-uppercase">
+                            <li class="mb-1"><a href="https://mim.cl/planifica-tu-visita" target="_blank" rel="noopener">PLANIFICA TU
+                                VISITA</a></li>
+                            <li class="mb-1"><a href="https://portal.mim.cl/terminos-y-condiciones">T&Eacute;RMINOS Y CONDICIONES DE
+                                SERVICIO</a></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="bg-white">
+                    <div class="container text-center">
+                      <div class="row pt-5 justify-content-center">
+                        <div class="col-lg-9">
+                          <div class="row justify-content-center">
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-mincap.svg" class="logoFooter"
+                                alt="Logo Ministerio de las culturas y las artes" /></div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-transparencia.svg" class="logoFooter"
+                                alt="Logo Consejo para la transparencia" />
+                            </div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-ley-lobby.svg" class="logoFooter"
+                                alt="Logo Plataforma Ley del Lobby" /></div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-compliance.svg" class="logoFooter"
+                                alt="Logo Compliance Prevención del Délito" /></div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/ft-p.acceso.svg" class="logoFooter"
+                                alt="Logo Políticas de Acceso" /></div>
+                            <div class="col-4 col-lg"><img src="https://portal.mim.cl/mim/40h-mesa-de-trabajo-1.png" class="logoFooter"
+                                alt="Logo Sello 40 horas" /></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="container py-5">
+                      <div class="row">
+                        <address class="col-12 text-center text-dark">
+                          <strong class="fw-bold">
+                            Avenida Punta Arenas 6711, La Granja, Santiago - Chile
+                          </strong> | +56 228 288 000 / +56 228 288 020
+                        </address>
+                      </div>
+                    </div>
+                  </section>
+                </footer>
+                <!-- === FIN SNIPPET FOOTER === -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- /#wrapper -->
+
+  <!-- footer original oculto -->
+  <footer id="changelanguage" class="navbar navbar-expand navbar-light bg-light noprint">
+    <div class="container-fluid">
+      <div class="collapse navbar-collapse">
+
+        <div id="header_langmenu">
+          <ul class="navbar-nav">
+            <li class="nav-item dropup">
+
+              <a aria-expanded="false" aria-haspopup="true" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+                href="#" id="langmenu" role="button" title="Cambiar de idioma">
+                <i class="fa-solid fa-flag"></i>  <span class="langlabel">Idiomas</span> <b class="caret"></b></a>
+              <div aria-labelledby="langmenu" role="menu" class="dropdown-menu"> 
+
+                <a class="dropdown-item menu-inactive" href="#" tabindex="-1" role="menuitem">
+
+                  Español
+                  &nbsp;<i class="fa-solid fa-check"></i>
+                </a> 
+                <a class="dropdown-item" href="/cgi-bin/koha/opac-changelanguage.pl?language=en" tabindex="-1"
+                  role="menuitem">
+
+                  English
+
+                </a> 
+              </div> <!-- /# .dropdown-menu -->
+            </li> <!-- / .dropdown -->
+            <li class="divider-vertical" aria-hidden="false"></li>
+          </ul> <!-- /.navbar-nav -->
+        </div> <!-- /#header_langmenu --> 
+        <div class="navbar-nav flex-grow-1">
+
+          <a id="report_a_problem" class="nav-link" href="/cgi-bin/koha/opac-reportproblem.pl"> 
+            <i class="fa-solid fa-triangle-exclamation fa-icon-footer" aria-hidden="true"></i>
+            <span class="report_a_problem_text">Informar de un problema</span>
+          </a> 
+          <a id="cookieConsentFooter" class="nav-link" href="#">
+            <i class="fa-solid fa-cookie fa-icon-footer" aria-hidden="true"></i>
+            <span class="cookieConsentFooter_text">Cookies</span>
+          </a>
+
+        </div>
+
+        <!-- /.navbar-nav -->
+      </div> <!-- /.collapse.navbar-collapse -->
+    </div> <!-- /.container-fluid -->
+  </footer>
+
+  <!-- Javascript includes -->
+  <!-- <script src="/opac-tmpl/lib/jquery/jquery-3.6.0.min_24.1103000.js"></script>
+  <script src="/opac-tmpl/lib/jquery/jquery-migrate-3.3.2.min_24.1103000.js"></script>  -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- 
+  <script src="/opac-tmpl/lib/fontfaceobserver/fontfaceobserver.min_24.1103000.js"></script>
+  <script src="/opac-tmpl/lib/enquire/enquire.min_24.1103000.js"></script> -->
+
+  <!-- Preview: carga JS de Koha (accesibilidad + home dinámica). En GitHub Pages no existe /svc/report, así que los bloques dinámicos muestran error + Reintentar. -->
+  <script src="opacuserjs.js?v=17"></script>
+  <button id="backtotop" class="btn btn-primary" aria-label="Volver al inicio" style="display: none;">
+    <i class="bi bi-arrow-up-short" aria-hidden="true" title="Desplazarse al inicio de la página"></i></button>
+</body>
+</html>
