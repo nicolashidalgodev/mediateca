@@ -345,11 +345,12 @@ footer#changelanguage {
   background-color: #ff7452;
   border-color: #ff7452;
   border: none;
-  color: #ffffff;
+  color: #ffffff!important;
 }
 
 .btn.btn-primary:hover {
   background-color: #e45a3a;
+  box-shadow: 0 0 0 1px #e45a3a!important;
   color: #ffffff;
 }
 
@@ -360,8 +361,8 @@ footer#changelanguage {
 .btn.btn-primary:first-child:active,
 :not(.btn-check) + .btn.btn-primary:active,
 .show > .btn.btn-primary.dropdown-toggle {
-  background-color: #d94f32;
-  border-color: #d94f32;
+  background-color: #d94f32!important;
+  border-color: #d94f32!important;
   color: #ffffff;
 }
 
@@ -381,6 +382,19 @@ footer#changelanguage {
 #searchsubmit:active {
   box-shadow: 0 0 0 0.15rem rgba(34, 34, 34, 0.35) !important;
   outline: 0;
+}
+
+.btn-purple{
+  background-color: #9d7ce7;
+  border-color: #9d7ce7;
+  border: none;
+  color: #ffffff!important;
+}
+
+.btn-purple:hover{
+  background-color: #ff7452;
+  border-color: #ff7452;
+  color: #ffffff!important;
 }
 
 /* =========================================================
@@ -1975,4 +1989,500 @@ html.mim-high-contrast #mim-a11y-li .dropdown-menu button:hover {
   #bibliodescriptions .tab-content {
     padding: .75rem;
   }
+}
+
+/* =========================================================
+   PÁGINA PERSONALIZADA DE EXHIBICIONES (Pages / #exhibiciones-app)
+   Encabezado por exhibición (título + portada + enlace a la lista
+   pública) y grilla de registros con portada, título y autor(es).
+   ========================================================= */
+#exhibiciones-app {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+#exhibiciones-app .mim-exh-block {
+  padding: 1.5rem 0 2rem;
+  border-bottom: 1px solid #efefef;
+}
+
+#exhibiciones-app .mim-exh-block:last-child {
+  border-bottom: 0;
+}
+
+#exhibiciones-app .mim-exh-block__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  border-radius: .75rem;
+  background: #faf8f4;
+}
+
+#exhibiciones-app .mim-exh-block__cover {
+  display: block;
+  flex: 0 0 160px;
+  width: 160px;
+  aspect-ratio: 1 / 1.15;
+  border-radius: .5rem;
+  overflow: hidden;
+  background: #efe8d8;
+}
+
+#exhibiciones-app .mim-exh-block__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s ease;
+}
+
+#exhibiciones-app .mim-exh-block__cover:hover img,
+#exhibiciones-app .mim-exh-block__cover:focus-visible img {
+  transform: scale(1.03);
+}
+
+#exhibiciones-app .mim-exh-block__intro {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#exhibiciones-app .mim-exh-block__kicker {
+  margin: 0 0 .35rem;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9d7ce7;
+}
+
+#exhibiciones-app .mim-exh-block__title {
+  margin: 0 0 .35rem;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #222222;
+}
+
+#exhibiciones-app .mim-exh-block__title a {
+  color: #222222 !important;
+  text-decoration: none !important;
+}
+
+#exhibiciones-app .mim-exh-block__title a:hover,
+#exhibiciones-app .mim-exh-block__title a:focus-visible {
+  color: #ff7452 !important;
+}
+
+#exhibiciones-app .mim-exh-block__meta {
+  margin: 0 0 .9rem;
+  font-size: .9rem;
+  color: #8e8e93;
+}
+
+#exhibiciones-app .mim-exh-block__btn {
+  display: inline-block;
+  padding: .5rem 1.15rem;
+  border: 0;
+  border-radius: 50rem;
+  background: #9d7ce7;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: .9rem;
+  text-decoration: none !important;
+}
+
+#exhibiciones-app .mim-exh-block__btn:hover,
+#exhibiciones-app .mim-exh-block__btn:focus-visible {
+  background: #ff7452;
+  color: #ffffff !important;
+}
+
+#exhibiciones-app .mim-exh-block__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 1.25rem;
+}
+
+#exhibiciones-app .mim-exh-block__grid .mim-load-error {
+  grid-column: 1 / -1;
+}
+
+#exhibiciones-app .mim-exh-block__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #8e8e93;
+  font-size: .95rem;
+}
+
+#exhibiciones-app .mim-exh-item {
+  min-width: 0;
+}
+
+#exhibiciones-app .mim-exh-item__link {
+  display: block;
+  color: #222222 !important;
+  text-decoration: none !important;
+}
+
+#exhibiciones-app .mim-exh-item__cover {
+  display: block;
+  aspect-ratio: 1 / 1.15;
+  border-radius: .5rem;
+  overflow: hidden;
+  background: #efe8d8;
+}
+
+#exhibiciones-app .mim-exh-item__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s ease;
+}
+
+#exhibiciones-app .mim-exh-item__link:hover .mim-exh-item__cover img,
+#exhibiciones-app .mim-exh-item__link:focus-visible .mim-exh-item__cover img {
+  transform: scale(1.03);
+}
+
+#exhibiciones-app .mim-exh-item__title {
+  margin: .6rem 0 .2rem;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #222222 !important;
+}
+
+#exhibiciones-app .mim-exh-item__author {
+  margin: 0;
+  font-size: .82rem;
+  color: #8e8e93;
+}
+
+#exhibiciones-app .mim-exh-item__link:hover .mim-exh-item__title,
+#exhibiciones-app .mim-exh-item__link:focus-visible .mim-exh-item__title {
+  color: #ff7452 !important;
+}
+
+/* Skeleton de la página de exhibiciones (misma geometría que el bloque final) */
+#exhibiciones-app .mim-exh-block--skeleton .mim-exh-block__cover,
+#exhibiciones-app .mim-exh-item--skeleton .mim-exh-item__cover,
+#exhibiciones-app .mim-exh-block--skeleton .mim-skeleton-line,
+#exhibiciones-app .mim-exh-item--skeleton .mim-skeleton-line {
+  background: #eeeeee;
+  background: linear-gradient(90deg, #eeeeee 25%, #dddddd 37%, #eeeeee 63%);
+  background-size: 400% 100%;
+  animation: mim-skeleton-loading 1.4s ease infinite;
+}
+
+#exhibiciones-app .mim-exh-block--skeleton .mim-exh-block__kicker.mim-skeleton-line {
+  width: 22%;
+  min-height: 12px;
+  margin-bottom: .5rem;
+}
+
+#exhibiciones-app .mim-exh-block--skeleton .mim-exh-block__title.mim-skeleton-line {
+  width: 65%;
+  min-height: 26px;
+  margin-bottom: .5rem;
+}
+
+#exhibiciones-app .mim-exh-block--skeleton .mim-exh-block__meta.mim-skeleton-line {
+  width: 30%;
+  min-height: 14px;
+  margin-bottom: 1rem;
+}
+
+#exhibiciones-app .mim-exh-block--skeleton .mim-exh-block__btn.mim-skeleton-line {
+  width: 190px;
+  min-height: 36px;
+  border-radius: 50rem;
+}
+
+#exhibiciones-app .mim-exh-item--skeleton .mim-exh-item__title.mim-skeleton-line {
+  width: 88%;
+  min-height: 15px;
+  margin-top: .6rem;
+  margin-bottom: .35rem;
+}
+
+#exhibiciones-app .mim-exh-item--skeleton .mim-exh-item__author.mim-skeleton-line {
+  width: 60%;
+  min-height: 12px;
+}
+
+@media (max-width: 575.98px) {
+  #exhibiciones-app .mim-exh-block__header {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  #exhibiciones-app .mim-exh-block__cover {
+    flex: 0 0 auto;
+    width: 130px;
+  }
+
+  #exhibiciones-app .mim-exh-block__title {
+    font-size: 1.35rem;
+  }
+
+  #exhibiciones-app .mim-exh-block__grid {
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 1rem;
+  }
+}
+
+html.mim-high-contrast #exhibiciones-app .mim-exh-block__title a,
+html.mim-high-contrast #exhibiciones-app .mim-exh-item__title {
+  color: #000000 !important;
+}
+
+/* =========================================================
+   PÁGINA PERSONALIZADA DE COLECCIONES (Pages / #colecciones-app)
+   Encabezado por colección (título + portada + enlace a la lista
+   pública) y grilla de registros con portada, título y autor(es).
+   ========================================================= */
+#colecciones-app {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+#colecciones-app .mim-col-block {
+  padding: 1.5rem 0 2rem;
+  border-bottom: 1px solid #efefef;
+}
+
+#colecciones-app .mim-col-block:last-child {
+  border-bottom: 0;
+}
+
+#colecciones-app .mim-col-block__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  border-radius: .75rem;
+  background: #faf8f4;
+}
+
+#colecciones-app .mim-col-block__cover {
+  display: block;
+  flex: 0 0 160px;
+  width: 160px;
+  aspect-ratio: 1 / 1.15;
+  border-radius: .5rem;
+  overflow: hidden;
+  background: #efe8d8;
+}
+
+#colecciones-app .mim-col-block__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s ease;
+}
+
+#colecciones-app .mim-col-block__cover:hover img,
+#colecciones-app .mim-col-block__cover:focus-visible img {
+  transform: scale(1.03);
+}
+
+#colecciones-app .mim-col-block__intro {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#colecciones-app .mim-col-block__kicker {
+  margin: 0 0 .35rem;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9d7ce7;
+}
+
+#colecciones-app .mim-col-block__title {
+  margin: 0 0 .35rem;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #222222;
+}
+
+#colecciones-app .mim-col-block__title a {
+  color: #222222 !important;
+  text-decoration: none !important;
+}
+
+#colecciones-app .mim-col-block__title a:hover,
+#colecciones-app .mim-col-block__title a:focus-visible {
+  color: #ff7452 !important;
+}
+
+#colecciones-app .mim-col-block__meta {
+  margin: 0 0 .9rem;
+  font-size: .9rem;
+  color: #8e8e93;
+}
+
+#colecciones-app .mim-col-block__btn {
+  display: inline-block;
+  padding: .5rem 1.15rem;
+  border: 0;
+  border-radius: 50rem;
+  background: #9d7ce7;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: .9rem;
+  text-decoration: none !important;
+}
+
+#colecciones-app .mim-col-block__btn:hover,
+#colecciones-app .mim-col-block__btn:focus-visible {
+  background: #ff7452;
+  color: #ffffff !important;
+}
+
+#colecciones-app .mim-col-block__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 1.25rem;
+}
+
+#colecciones-app .mim-col-block__grid .mim-load-error {
+  grid-column: 1 / -1;
+}
+
+#colecciones-app .mim-col-block__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #8e8e93;
+  font-size: .95rem;
+}
+
+#colecciones-app .mim-col-item {
+  min-width: 0;
+}
+
+#colecciones-app .mim-col-item__link {
+  display: block;
+  color: #222222 !important;
+  text-decoration: none !important;
+}
+
+#colecciones-app .mim-col-item__cover {
+  display: block;
+  aspect-ratio: 1 / 1.15;
+  border-radius: .5rem;
+  overflow: hidden;
+  background: #efe8d8;
+}
+
+#colecciones-app .mim-col-item__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s ease;
+}
+
+#colecciones-app .mim-col-item__link:hover .mim-col-item__cover img,
+#colecciones-app .mim-col-item__link:focus-visible .mim-col-item__cover img {
+  transform: scale(1.03);
+}
+
+#colecciones-app .mim-col-item__title {
+  margin: .6rem 0 .2rem;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #222222 !important;
+}
+
+#colecciones-app .mim-col-item__author {
+  margin: 0;
+  font-size: .82rem;
+  color: #8e8e93;
+}
+
+#colecciones-app .mim-col-item__link:hover .mim-col-item__title,
+#colecciones-app .mim-col-item__link:focus-visible .mim-col-item__title {
+  color: #ff7452 !important;
+}
+
+/* Skeleton de la página de colecciones (misma geometría que el bloque final) */
+#colecciones-app .mim-col-block--skeleton .mim-col-block__cover,
+#colecciones-app .mim-col-item--skeleton .mim-col-item__cover,
+#colecciones-app .mim-col-block--skeleton .mim-skeleton-line,
+#colecciones-app .mim-col-item--skeleton .mim-skeleton-line {
+  background: #eeeeee;
+  background: linear-gradient(90deg, #eeeeee 25%, #dddddd 37%, #eeeeee 63%);
+  background-size: 400% 100%;
+  animation: mim-skeleton-loading 1.4s ease infinite;
+}
+
+#colecciones-app .mim-col-block--skeleton .mim-col-block__kicker.mim-skeleton-line {
+  width: 22%;
+  min-height: 12px;
+  margin-bottom: .5rem;
+}
+
+#colecciones-app .mim-col-block--skeleton .mim-col-block__title.mim-skeleton-line {
+  width: 65%;
+  min-height: 26px;
+  margin-bottom: .5rem;
+}
+
+#colecciones-app .mim-col-block--skeleton .mim-col-block__meta.mim-skeleton-line {
+  width: 30%;
+  min-height: 14px;
+  margin-bottom: 1rem;
+}
+
+#colecciones-app .mim-col-block--skeleton .mim-col-block__btn.mim-skeleton-line {
+  width: 190px;
+  min-height: 36px;
+  border-radius: 50rem;
+}
+
+#colecciones-app .mim-col-item--skeleton .mim-col-item__title.mim-skeleton-line {
+  width: 88%;
+  min-height: 15px;
+  margin-top: .6rem;
+  margin-bottom: .35rem;
+}
+
+#colecciones-app .mim-col-item--skeleton .mim-col-item__author.mim-skeleton-line {
+  width: 60%;
+  min-height: 12px;
+}
+
+@media (max-width: 575.98px) {
+  #colecciones-app .mim-col-block__header {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  #colecciones-app .mim-col-block__cover {
+    flex: 0 0 auto;
+    width: 130px;
+  }
+
+  #colecciones-app .mim-col-block__title {
+    font-size: 1.35rem;
+  }
+
+  #colecciones-app .mim-col-block__grid {
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 1rem;
+  }
+}
+
+html.mim-high-contrast #colecciones-app .mim-col-block__title a,
+html.mim-high-contrast #colecciones-app .mim-col-item__title {
+  color: #000000 !important;
 }

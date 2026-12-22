@@ -203,10 +203,11 @@
 })();
 
 /* =========================================================
-   3) Home dinámica y OpacNavRight
+   3) Home dinámica, página de Exhibiciones y OpacNavRight
    Colecciones por ccode (952$8), exhibiciones por virtualshelves,
-   temas/géneros y novedades en opacnavright; consume reportes
-   SQL. Carga con skeleton; en error/vacío muestra mensaje + reintento.
+   temas/géneros, novedades en opacnavright y página personalizada
+   de exhibiciones (Pages); consume reportes SQL. Carga con skeleton;
+   en error/vacío muestra mensaje + reintento.
    ========================================================= */
 (function () {
   'use strict';
@@ -459,9 +460,13 @@
     if (!html) return '';
 
     var moreLabel = categoryFilter === 'exhibicion' ? 'Ver todas las exhibiciones' : 'Ver todas las listas';
+    // En exhibiciones, la tarjeta "Ver todas" abre la página personalizada de Pages
+    var moreHref = categoryFilter === 'exhibicion'
+      ? '/cgi-bin/koha/opac-page.pl?page_id=10'
+      : '/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=1';
     html += `
       <div class="col-6 col-md-4 col-xl-3">
-        <a class="mim-cat-card mim-cat-card--more" href="/cgi-bin/koha/opac-shelves.pl?op=list&amp;public=1">
+        <a class="mim-cat-card mim-cat-card--more" href="${moreHref}">
           <div class="mim-cat-card__cover">
             <span class="mim-cat-card__more">${moreLabel}</span>
           </div> 
@@ -846,6 +851,283 @@
     });
   }
 
+  /* ---------------------------------------------------------
+     Página personalizada de Exhibiciones (Pages / #exhibiciones-app)
+     Un reporte aporta los encabezados (reporte 1) y otro los
+     registros de cada exhibición, agrupados por shelfnumber.
+     No altera el home: initExhibitionsPage sale si no existe el nodo.
+     --------------------------------------------------------- */
+
+  function normalizeExhibitionItemRows(data) {
+    var rows = [];
+    if (Array.isArray(data)) {
+      if (data.length && Array.isArray(data[0])) {
+        rows = data.map(function (r) {
+          if (r.length >= 7) {
+            return {
+              shelfnumber: r[0], biblionumber: r[1], titulo: r[2], autor: r[3],
+              descripcion: r[4], cover_biblionumber: r[5], cover_imagenumber: r[6]
+            };
+          }
+          // Forma legacy de 6 columnas (sin descripcion)
+          return {
+            shelfnumber: r[0], biblionumber: r[1], titulo: r[2], autor: r[3],
+            descripcion: null, cover_biblionumber: r[4], cover_imagenumber: r[5]
+          };
+        });
+      } else {
+        rows = data;
+      }
+    } else if (data && Array.isArray(data.data)) {
+      rows = normalizeExhibitionItemRows(data.data);
+    } else if (data && Array.isArray(data.rows)) {
+      rows = normalizeExhibitionItemRows(data.rows);
+    }
+    return rows;
+  }
+
+  function groupItemsByShelf(rows) {
+    var byShelf = {};
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i] || {};
+      var shelfId = parseInt(row.shelfnumber != null ? row.shelfnumber : row[0], 10);
+      var biblioId = parseInt(row.biblionumber != null ? row.biblionumber : row[1], 10);
+      if (isNaN(shelfId) || shelfId <= 0 || isNaN(biblioId) || biblioId <= 0) continue;
+      var key = String(shelfId);
+      if (!byShelf[key]) byShelf[key] = [];
+      byShelf[key].push({
+        biblionumber: biblioId,
+        titulo: row.titulo != null ? row.titulo : row[2],
+        autor: row.autor != null ? row.autor : row[3],
+        descripcion: row.descripcion != null ? row.descripcion : row[4],
+        cover_biblionumber: row.cover_biblionumber != null ? row.cover_biblionumber : row[5],
+        cover_imagenumber: row.cover_imagenumber != null ? row.cover_imagenumber : row[6]
+      });
+    }
+    return byShelf;
+  }
+
+  function renderExhibitionItemCard(item) {
+    var coverBiblio = item.cover_biblionumber != null ? item.cover_biblionumber : item.biblionumber;
+    var coverSrc = buildHighResCoverUrl(item, coverBiblio) || MIM_SHELF_IMAGE_DEFAULT.src;
+    var title = escapeHtml(truncateText(item.titulo || item.title || '', 120) || `Registro ${item.biblionumber}`);
+    var author = escapeHtml(truncateText(item.autor || item.author || '', 90));
+    var href = `/cgi-bin/koha/opac-detail.pl?biblionumber=${encodeURIComponent(item.biblionumber)}`;
+    var authorHtml = author ? `\n          <p class="mim-exh-item__author">${author}</p>` : '';
+    return `
+        <article class="mim-exh-item">
+          <a class="mim-exh-item__link" href="${href}">
+            <span class="mim-exh-item__cover"><img src="${escapeHtml(coverSrc)}" alt="Portada de ${title}" loading="lazy" data-mim-fallback-src="${escapeHtml(MIM_SHELF_IMAGE_DEFAULT.src)}"></span>
+            <h3 class="mim-exh-item__title">${title}</h3>${authorHtml}
+          </a>
+        </article>`;
+  }
+
+  function renderExhibitionItemSkeletons(count) {
+    var total = count > 0 ? count : 4;
+    var html = '';
+    for (var i = 0; i < total; i++) {
+      html += `
+        <div class="mim-exh-item mim-exh-item--skeleton" aria-hidden="true">
+          <span class="mim-exh-item__cover mim-skeleton-block"></span>
+          <span class="mim-exh-item__title mim-skeleton-line">&nbsp;</span>
+          <span class="mim-exh-item__author mim-skeleton-line mim-exh-item__author--skeleton">&nbsp;</span>
+        </div>`;
+    }
+    return html;
+  }
+
+  function renderExhibitionsSkeleton(sectionCount) {
+    var total = sectionCount > 0 ? sectionCount : 2;
+    var html = '';
+    for (var i = 0; i < total; i++) {
+      html += `
+        <section class="mim-exh-block mim-exh-block--skeleton" aria-hidden="true">
+          <header class="mim-exh-block__header">
+            <span class="mim-exh-block__cover mim-skeleton-block"></span>
+            <div class="mim-exh-block__intro">
+              <span class="mim-exh-block__kicker mim-skeleton-line">&nbsp;</span>
+              <span class="mim-exh-block__title mim-skeleton-line">&nbsp;</span>
+              <span class="mim-exh-block__meta mim-skeleton-line">&nbsp;</span>
+              <span class="mim-exh-block__btn mim-skeleton-line">&nbsp;</span>
+            </div>
+          </header>
+          <div class="mim-exh-block__grid">${renderExhibitionItemSkeletons(4)}</div>
+        </section>`;
+    }
+    return html;
+  }
+
+  function renderExhibitionSection(item, shelfId, itemsByShelf, itemsState, onRetryItems) {
+    var name = escapeHtml(item.shelfname || `Exhibición ${shelfId}`);
+    var total = parseInt(item.total_items, 10);
+    var meta = !isNaN(total) ? `${total}${total === 1 ? ' material' : ' materiales'}` : 'Exhibición';
+    var href = `/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=${encodeURIComponent(shelfId)}`;
+    var img = shelfImage(item, shelfId);
+    var items = itemsByShelf[String(shelfId)] || [];
+    var coverAlt = escapeHtml(img.alt || item.shelfname || name);
+
+    var itemsHtml;
+    if (itemsState === 'error') {
+      itemsHtml = `
+        <div class="col-12 mim-load-error">
+          <p class="mim-load-error__message">No se pudo cargar esta sección.</p>
+          <button type="button" class="btn btn-outline-mim btn-sm" data-mim-retry="exhibition-items">Reintentar</button>
+        </div>`;
+    } else if (itemsState !== 'ready') {
+      var skeletonCount = !isNaN(total) && total > 0 ? Math.min(Math.max(total, 2), 8) : 4;
+      itemsHtml = renderExhibitionItemSkeletons(skeletonCount);
+    } else if (items.length) {
+      itemsHtml = items.map(renderExhibitionItemCard).join('');
+    } else {
+      itemsHtml = '<p class="mim-exh-block__empty">Esta exhibición no tiene materiales disponibles.</p>';
+    }
+
+    return `
+      <section class="mim-exh-block" data-shelfnumber="${escapeHtml(shelfId)}">
+        <header class="mim-exh-block__header">
+          <a class="mim-exh-block__cover" href="${href}" aria-label="Ver exhibición ${name}">
+            <img src="${escapeHtml(img.src)}" alt="${coverAlt}" loading="lazy" data-mim-fallback-src="${escapeHtml(img.fallbackSrc || MIM_SHELF_IMAGE_DEFAULT.src)}">
+          </a>
+          <div class="mim-exh-block__intro">
+            <p class="mim-exh-block__kicker">Exhibición</p>
+            <h2 class="mim-exh-block__title"><a href="${href}">${name}</a></h2>
+            <p class="mim-exh-block__meta">${escapeHtml(meta)}</p>
+            <a class="btn mim-exh-block__btn" href="${href}">Ver exhibición completa</a>
+          </div>
+        </header>
+        <div class="mim-exh-block__grid">${itemsHtml}
+        </div>
+      </section>`;
+  }
+
+  function loadExhibitionsPage(block) {
+    var container = block.querySelector('[data-mim-render="exhibiciones"]');
+    if (!container) return;
+
+    var shelvesId = String(block.getAttribute('data-mim-report-id') || '').trim();
+    var itemsId = String(block.getAttribute('data-mim-items-report-id') || '').trim();
+    var whitelist = parseWhitelist(block.getAttribute('data-mim-shelves'));
+    var category = String(block.getAttribute('data-mim-category') || 'exhibicion').toLowerCase();
+    var sectionCount = parseInt(block.getAttribute('data-mim-skeleton-count'), 10);
+    if (isNaN(sectionCount) || sectionCount < 1) sectionCount = Math.min(whitelist.length, 2);
+
+    var state = block.__mimExhibitionsState;
+    if (!state) {
+      state = block.__mimExhibitionsState = {
+        shelves: null, shelvesError: false, items: null, itemsError: false
+      };
+    }
+
+    function retryShelves() {
+      clearReportCache(shelvesId);
+      state.shelves = null;
+      state.shelvesError = false;
+      paint();
+      requestShelves();
+    }
+
+    function retryItems() {
+      clearReportCache(itemsId);
+      state.items = null;
+      state.itemsError = false;
+      paint();
+      requestItems();
+    }
+
+    function paint() {
+      if (state.shelvesError) {
+        showLoadError(container, 'exhibiciones', retryShelves);
+        return;
+      }
+      if (state.shelves === null) {
+        container.innerHTML = renderExhibitionsSkeleton(sectionCount);
+        return;
+      }
+
+      var shelfRows = normalizeRows(state.shelves);
+      var byId = {};
+      for (var i = 0; i < shelfRows.length; i++) {
+        var row = shelfRows[i] || {};
+        var id = parseInt(row.shelfnumber != null ? row.shelfnumber : row[0], 10);
+        if (isNaN(id)) continue;
+        byId[id] = {
+          shelfnumber: id,
+          shelfname: row.shelfname != null ? row.shelfname : row[1],
+          total_items: row.total_items != null ? row.total_items : row[2],
+          cover_biblionumber: row.cover_biblionumber != null ? row.cover_biblionumber : row[3],
+          cover_imagenumber: row.cover_imagenumber != null ? row.cover_imagenumber : row[4],
+          categoria_lista: row.categoria_lista != null ? row.categoria_lista : (row[5] != null ? row[5] : row[4])
+        };
+      }
+
+      var itemsByShelf = state.items === null ? {} : groupItemsByShelf(normalizeExhibitionItemRows(state.items));
+      var itemsState = state.itemsError ? 'error' : (state.items === null ? 'loading' : 'ready');
+      var html = '';
+      for (var j = 0; j < whitelist.length; j++) {
+        var shelfId = whitelist[j];
+        var item = byId[shelfId];
+        if (!item) continue;
+        if (category === 'exhibicion' && classifyShelf(item) !== 'exhibicion') continue;
+        html += renderExhibitionSection(item, shelfId, itemsByShelf, itemsState, retryItems);
+      }
+
+      if (!html) {
+        showLoadError(container, 'exhibiciones', retryShelves);
+        return;
+      }
+      container.innerHTML = html;
+      var retryBtns = container.querySelectorAll('[data-mim-retry="exhibition-items"]');
+      Array.prototype.forEach.call(retryBtns, function (btn) {
+        btn.addEventListener('click', function () { retryItems(); });
+      });
+      bindFallbackImages(container, '.mim-exh-block__cover img', MIM_SHELF_IMAGE_DEFAULT.src);
+      bindFallbackImages(container, '.mim-exh-item__cover img', MIM_SHELF_IMAGE_DEFAULT.src);
+    }
+
+    function requestShelves() {
+      if (!/^\d+$/.test(shelvesId)) {
+        state.shelvesError = true;
+        paint();
+        return;
+      }
+      fetchReport(shelvesId).then(function (data) {
+        state.shelves = data;
+        paint();
+      }).catch(function (err) {
+        if (window.console && console.error) console.error('MIM exhibiciones:', err);
+        state.shelvesError = true;
+        paint();
+      });
+    }
+
+    function requestItems() {
+      if (!/^\d+$/.test(itemsId)) {
+        state.itemsError = true;
+        paint();
+        return;
+      }
+      fetchReport(itemsId).then(function (data) {
+        state.items = data;
+        paint();
+      }).catch(function (err) {
+        if (window.console && console.error) console.error('MIM exhibiciones (ítems):', err);
+        state.itemsError = true;
+        paint();
+      });
+    }
+
+    paint();
+    requestShelves();
+    requestItems();
+  }
+
+  function initExhibitionsPage() {
+    var block = document.getElementById('exhibiciones-app');
+    if (!block) return;
+    loadExhibitionsPage(block);
+  }
+
   function loadCcodeBlock(block) {
     var container = block.querySelector('[data-mim-render="ccode-collections"]');
     if (!container) return;
@@ -935,9 +1217,154 @@
     Array.prototype.forEach.call(blocks, function (block) { loadSubjectsBlock(block); });
   }
 
+/* ---------------------------------------------------------
+     Página personalizada de Colecciones (Pages / #colecciones-app)
+     Reutiliza el reporte SQL de colecciones permanentes (ccode)
+     usado en el home y respeta la misma estructura de tarjetas.
+     --------------------------------------------------------- */
+
+  function parseOptionalCcodeList(value) {
+    if (value == null || String(value).trim() === '') return null;
+    var parts = String(value).split(',');
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var code = String(parts[i] || '').trim();
+      if (code && out.indexOf(code) === -1) out.push(code);
+    }
+    return out.length ? out : null;
+  }
+
+  function renderCollectionsPageCards(rows, whitelist) {
+    var byCode = {};
+    var orderedItems = [];
+
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i] || {};
+      var rowCode = String(
+        row.ccode != null
+          ? row.ccode
+          : (row.authorised_value != null ? row.authorised_value : row[0]) || ''
+      ).trim();
+      if (!rowCode) continue;
+
+      var normalized = {
+        ccode: rowCode,
+        coleccion: row.coleccion != null ? row.coleccion : (row.lib_opac || row.lib || row[1]),
+        total_registros: row.total_registros != null ? row.total_registros : row[2],
+        cover_biblionumber: row.cover_biblionumber != null ? row.cover_biblionumber : row[3],
+        cover_imagenumber: row.cover_imagenumber != null ? row.cover_imagenumber : row[4]
+      };
+
+      byCode[rowCode.toLowerCase()] = normalized;
+      orderedItems.push(normalized);
+    }
+
+    var itemsToRender = [];
+    if (Array.isArray(whitelist) && whitelist.length) {
+      for (var j = 0; j < whitelist.length; j++) {
+        var code = whitelist[j];
+        var item = byCode[String(code).toLowerCase()];
+        if (item) {
+          itemsToRender.push(item);
+        }
+      }
+    } else {
+      itemsToRender = orderedItems;
+    }
+
+    if (!itemsToRender.length) return '';
+
+    var html = '';
+    for (var k = 0; k < itemsToRender.length; k++) {
+      var item = itemsToRender[k];
+      var label = escapeHtml(item.coleccion || item.ccode);
+      var total = parseInt(item.total_registros, 10);
+      var meta = !isNaN(total)
+        ? `${total}${total === 1 ? ' registro' : ' registros'}`
+        : 'Ver colección';
+      var href = `/cgi-bin/koha/opac-search.pl?limit=ccode:${encodeURIComponent(item.ccode)}`;
+      var img = ccodeImage(item, item.ccode);
+
+      html += `
+        <div class="col-6 col-md-4 col-xl-3">
+          <a class="mim-cat-card" href="${href}">
+            <div class="mim-cat-card__cover">
+              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(label)}" loading="lazy" data-mim-fallback-src="${escapeHtml(img.fallbackSrc || '')}">
+            </div>
+            <div class="mim-cat-card__body">
+              <p class="mim-cat-card__title">${label}</p>
+              <p class="mim-cat-card__meta">${escapeHtml(meta)}</p>
+            </div>
+          </a>
+        </div>`;
+    }
+
+    html += `
+      <div class="col-6 col-md-4 col-xl-3">
+        <a class="mim-cat-card mim-cat-card--more" href="/cgi-bin/koha/opac-search.pl">
+          <div class="mim-cat-card__cover">
+            <span class="mim-cat-card__more">Ver todas las colecciones</span>
+          </div>
+        </a>
+      </div>`;
+
+    return html;
+  }
+
+  function loadCollectionsPage(block) {
+    var container = block.querySelector('[data-mim-render="colecciones-page"]');
+    if (!container) return;
+
+    var reportId = String(block.getAttribute('data-mim-report-id') || '').trim();
+    var whitelist = parseOptionalCcodeList(block.getAttribute('data-mim-ccodes'));
+    var skeletonCount = parseInt(block.getAttribute('data-mim-skeleton-count'), 10);
+    if (isNaN(skeletonCount) || skeletonCount < 1) {
+      skeletonCount = whitelist ? whitelist.length : 8;
+    }
+
+    var retry = function () {
+      clearReportCache(reportId);
+      loadCollectionsPage(block);
+    };
+
+    if (reportId === 'skeleton') {
+      container.innerHTML = renderSkeletonCards(skeletonCount, 'Ver todas las colecciones');
+      return;
+    }
+
+    if (!/^\d+$/.test(reportId)) {
+      showLoadError(container, 'cards', retry);
+      return;
+    }
+
+    container.innerHTML = renderSkeletonCards(skeletonCount, 'Ver todas las colecciones');
+
+    fetchReport(reportId).then(function (data) {
+      var rows = normalizeRows(data);
+      var html = renderCollectionsPageCards(rows, whitelist);
+      if (!html) {
+        showLoadError(container, 'cards', retry);
+        return;
+      }
+      container.innerHTML = html;
+      bindFallbackImages(container, '.mim-cat-card__cover img', MIM_CCODE_IMAGE_DEFAULT.src);
+    }).catch(function (err) {
+      if (window.console && console.error) console.error('MIM colecciones página:', err);
+      showLoadError(container, 'cards', retry);
+    });
+  }
+
+  function initCollectionsPage() {
+    var block = document.getElementById('colecciones-app');
+    if (!block) return;
+    loadCollectionsPage(block);
+  }
+
   function init() {
     initSubjects();
     initShelves();
+    initExhibitionsPage();
+    initCollectionsPage();
     initCcodeCollections();
     initNovedades();
   }
