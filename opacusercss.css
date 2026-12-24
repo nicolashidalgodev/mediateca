@@ -622,6 +622,64 @@ footer#changelanguage {
   min-height: 13px;
 }
 
+/* Skeleton genérico de grillas .mim-col-* (home y páginas Pages) */
+.mim-col-block__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 1.25rem;
+}
+
+.mim-col-item {
+  min-width: 0;
+}
+
+.mim-col-item__cover {
+  display: block;
+  aspect-ratio: 1 / 1.15;
+  border-radius: .5rem;
+  overflow: hidden;
+  background: #efe8d8;
+}
+
+.mim-col-item__title {
+  display: block;
+  margin: .6rem 0 .2rem;
+  min-height: 15px;
+}
+
+.mim-col-item__author {
+  display: block;
+  min-height: 12px;
+}
+
+.mim-col-block--skeleton .mim-skeleton-block,
+.mim-col-block--skeleton .mim-skeleton-line,
+.mim-col-item--skeleton .mim-skeleton-block,
+.mim-col-item--skeleton .mim-skeleton-line {
+  animation: mim-skeleton-loading 1.4s ease infinite;
+}
+
+.mim-col-item--skeleton .mim-col-item__title.mim-skeleton-line {
+  width: 88%;
+  min-height: 15px;
+  margin-top: .6rem;
+  margin-bottom: .35rem;
+}
+
+.mim-col-item--skeleton .mim-col-item__author.mim-skeleton-line {
+  width: 60%;
+  min-height: 12px;
+}
+
+.mim-col-block--skeleton .mim-col-block__cover {
+  display: block;
+  flex: 0 0 160px;
+  width: 160px;
+  aspect-ratio: 1 / 1.15;
+  border-radius: .5rem;
+  background: #efe8d8;
+}
+
 .mim-novedades__item--skeleton .mim-novedades__cover {
   display: block;
   width: 100%;

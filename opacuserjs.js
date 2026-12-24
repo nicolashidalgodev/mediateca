@@ -135,7 +135,7 @@
         <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
           <span id="mimA11ySizeLabel" class="mim-a11y-value">Tamaño de texto</span>
           <div class="btn-group btn-group-sm" role="group" aria-label="Tamaño de texto">
-            <button type="button" class="btn btn-outline-secondary" id="mimA11ySmaller" title="Disminuir tipografía" aria-label="Disminuir tipografía">A−</button>
+            <button type="button" class="btn btn-outline-secondary" id="mimA11ySmaller" title="Disminuir tipografía" aria-label="Disminuir tipografía">A-</button>
             <button type="button" class="btn btn-outline-secondary" id="mimA11yResetSize" title="Restablecer tamaño de texto" aria-label="Restablecer tamaño de texto">100%</button>
             <button type="button" class="btn btn-outline-secondary" id="mimA11yBigger" title="Aumentar tipografía" aria-label="Aumentar tipografía">A+</button>
           </div>
@@ -220,40 +220,6 @@
   var DEFAULT_SHELVES = [14, 11, 10, 5, 3, 2];
   var DEFAULT_CCODES = ['COL.AST', 'CFZN', 'COL.GEN', 'COL.INF', 'COL.CN', 'MIM'];
 
-  // Diccionario de imágenes por shelfnumber (shelves/exhibiciones)
-  var MIM_SHELF_IMAGES = {
-    10: { src: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Fanzines y publicaciones independientes' },
-    11: { src: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Novedades incorporadas al catálogo' },
-    5:  { src: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección CONAF, documentos de patrimonio' },
-    3:  { src: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Observatorios históricos' },
-    2:  { src: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Tercer paisaje, exposición' },
-    14: { src: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Mediación, recursos para mediadores' }
-  };
-  var MIM_SHELF_IMAGE_DEFAULT = {
-    src: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=540&h=654&q=80',
-    alt: 'Colección Mediateca MIM'
-  };
-
-  // Diccionario de imágenes por ccode (colecciones permanentes, 952$8)
-  var MIM_CCODE_IMAGES = {
-    'CAV001':       { src: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección audiovisual' },
-    'COMIC':        { src: 'https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Comiteca' },
-    'COL.AST':      { src: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Cultura Astronómica' },
-    'COL.CN':       { src: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Cultura Natural' },
-    'Tecnología':   { src: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Equipos y Tecnología' },
-    'COL.AST.INF':  { src: 'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Cultura Astronómica Infantil' },
-    'CFZN':         { src: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Fanzinoteca' },
-    'COL.FUN':      { src: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Fundacional' },
-    'COL.GEN':      { src: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección General' },
-    'COL.INF':      { src: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Infantil' },
-    'LUDOTECA':     { src: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Ludoteca' },
-    'MIM':          { src: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección MIM Ediciones' },
-    'CF01':         { src: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Colección Referencia' },
-    'COL.HEM':      { src: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Hemeroteca' },
-    'OBJ':          { src: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=540&h=654&q=80', alt: 'Objetos bibliográficos' }
-  };
-  var MIM_CCODE_IMAGE_DEFAULT = MIM_SHELF_IMAGE_DEFAULT;
-
   function escapeHtml(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -287,14 +253,15 @@
 
   function clearReportCache(id) {
     try {
+      window.sessionStorage.removeItem(`mim_report_v4_${id}`);
       window.sessionStorage.removeItem(`mim_report_v3_${id}`);
-      window.sessionStorage.removeItem(`mim_report_v2_${id}`); // limpia caché de versión anterior
+      window.sessionStorage.removeItem(`mim_report_v2_${id}`); // limpia cachés de versiones anteriores
     } catch (e) { /* sin cache */ }
     delete REPORT_IN_FLIGHT[id];
   }
 
   function fetchReport(id) {
-    var key = `mim_report_v3_${id}`;
+    var key = `mim_report_v4_${id}`;
     try {
       var cached = window.sessionStorage.getItem(key);
       if (cached) return Promise.resolve(JSON.parse(cached));
@@ -385,31 +352,34 @@
     return 'coleccion';
   }
 
-  function shelfImage(item, shelfId) {
-    var fallback = MIM_SHELF_IMAGES[shelfId] || MIM_SHELF_IMAGE_DEFAULT;
-    var coverBiblio = item && (item.cover_biblionumber != null ? item.cover_biblionumber : item.biblionumber_cover);
-    var src = buildHighResCoverUrl(item, coverBiblio);
-    if (src) {
-      return {
-        src: src,
-        alt: (item && item.shelfname ? item.shelfname : fallback.alt),
-        fallbackSrc: fallback.src
-      };
+  // Sin fallback de imágenes: si no hay portada en Koha no se renderiza imagen.
+  // Si la URL existe pero falla, un listener captura el error y oculta la portada.
+  function hideBrokenCover(img) {
+    if (!img || img.tagName !== 'IMG') return;
+    var parent = img.parentNode;
+    if (!parent || !parent.className) return;
+    var cls = ' ' + String(parent.className) + ' ';
+    var isCover = cls.indexOf(' mim-cat-card__cover ') !== -1 ||
+      cls.indexOf(' mim-novedades__cover ') !== -1 ||
+      cls.indexOf(' mim-exh-block__cover ') !== -1 ||
+      cls.indexOf(' mim-exh-item__cover ') !== -1 ||
+      cls.indexOf(' mim-col-block__cover ') !== -1 ||
+      cls.indexOf(' mim-col-item__cover ') !== -1;
+    if (!isCover) return;
+    img.style.display = 'none';
+    parent.style.display = 'none';
+    // En tarjetas con cuerpo, recupera el padding cuando desaparece la portada
+    if (cls.indexOf(' mim-cat-card__cover ') !== -1 && parent.parentNode) {
+      parent.parentNode.className = String(parent.parentNode.className || '') + ' mim-cat-card--text';
     }
-    return { src: fallback.src, alt: fallback.alt, fallbackSrc: fallback.src };
   }
 
-  function ccodeImage(item, code) {
-    var fallback = MIM_CCODE_IMAGES[code] || MIM_CCODE_IMAGE_DEFAULT;
-    var src = buildHighResCoverUrl(item, item && item.cover_biblionumber);
-    if (src) {
-      return {
-        src: src,
-        alt: (item && (item.coleccion || item.lib) ? (item.coleccion || item.lib) : fallback.alt),
-        fallbackSrc: fallback.src
-      };
-    }
-    return { src: fallback.src, alt: fallback.alt, fallbackSrc: fallback.src };
+  function initCoverErrorHandler() {
+    if (window.__mimCoverErrorBound) return;
+    window.__mimCoverErrorBound = true;
+    document.addEventListener('error', function (event) {
+      hideBrokenCover(event && event.target);
+    }, true);
   }
 
   function renderShelves(rows, whitelist, categoryFilter) {
@@ -441,14 +411,15 @@
       var total = parseInt(item.total_items, 10);
       var meta = !isNaN(total) ? `${total}${total === 1 ? ' material' : ' materiales'}` : 'Ver colección';
       var href = `/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=${encodeURIComponent(shelfId)}&amp;sortfield=title`;
-      var img = shelfImage(item, shelfId);
+      var coverSrc = buildHighResCoverUrl(item, item.cover_biblionumber);
+      var coverHtml = coverSrc
+        ? `\n            <div class="mim-cat-card__cover">\n              <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.shelfname || '')}" loading="lazy">\n            </div>`
+        : '';
+      var cardClass = coverSrc ? 'mim-cat-card' : 'mim-cat-card mim-cat-card--text';
 
       html += `
         <div class="col-6 col-md-4 col-xl-3">
-          <a class="mim-cat-card" href="${href}">
-            <div class="mim-cat-card__cover">
-              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy" data-mim-fallback-src="${escapeHtml(img.fallbackSrc || '')}">
-            </div>
+          <a class="${cardClass}" href="${href}">${coverHtml}
             <div class="mim-cat-card__body">
               <p class="mim-cat-card__title">${name}</p>
               <p class="mim-cat-card__meta">${escapeHtml(meta)}</p>
@@ -494,19 +465,23 @@
     var html = '';
     for (var j = 0; j < whitelist.length; j++) {
       var collectionCode = whitelist[j];
-      var item = byCode[collectionCode] || { ccode: collectionCode, coleccion: collectionCode, total_registros: null };
+      // Solo tarjetas realmente devueltas por el reporte; sin placeholders
+      // por ccode ausente (si no hay ninguna, el bloque muestra error + reintento).
+      var item = byCode[collectionCode];
+      if (!item) continue;
       var label = escapeHtml(item.coleccion || collectionCode);
       var total = parseInt(item.total_registros, 10);
       var meta = !isNaN(total) ? `${total}${total === 1 ? ' registro' : ' registros'}` : 'Ver colección';
       var href = `/cgi-bin/koha/opac-search.pl?limit=ccode:${encodeURIComponent(collectionCode)}`;
-      var img = ccodeImage(item, collectionCode);
+      var coverSrc = buildHighResCoverUrl(item, item.cover_biblionumber);
+      var coverHtml = coverSrc
+        ? `\n            <div class="mim-cat-card__cover">\n              <img src="${escapeHtml(coverSrc)}" alt="${label}" loading="lazy">\n            </div>`
+        : '';
+      var cardClass = coverSrc ? 'mim-cat-card' : 'mim-cat-card mim-cat-card--text';
 
       html += `
         <div class="col-6 col-md-4 col-xl-3">
-          <a class="mim-cat-card" href="${href}">
-            <div class="mim-cat-card__cover">
-              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(label)}" loading="lazy" data-mim-fallback-src="${escapeHtml(img.fallbackSrc || '')}">
-            </div>
+          <a class="${cardClass}" href="${href}">${coverHtml}
             <div class="mim-cat-card__body">
               <p class="mim-cat-card__title">${label}</p>
               <p class="mim-cat-card__meta">${escapeHtml(meta)}</p>
@@ -518,7 +493,7 @@
     if (!html) return '';
     html += `
       <div class="col-6 col-md-4 col-xl-3">
-        <a class="mim-cat-card mim-cat-card--more" href="/cgi-bin/koha/opac-search.pl">
+        <a class="mim-cat-card mim-cat-card--more" href="/cgi-bin/koha/opac-page.pl?page_id=11">
           <div class="mim-cat-card__cover">
             <span class="mim-cat-card__more">Ver todas las colecciones</span>
           </div> 
@@ -577,29 +552,25 @@
     return html;
   }
 
-  function renderSkeletonCards(count, moreLabel) {
+  function renderSkeletonCards(count) {
     var total = count > 0 ? count : 6;
     var html = '';
+    var items = '';
+
     for (var i = 0; i < total; i++) {
-      html += `
-        <div class="col-6 col-md-4 col-xl-3">
-          <div class="mim-cat-card mim-cat-card--skeleton" aria-hidden="true">
-            <div class="mim-cat-card__cover"></div>
-            <div class="mim-cat-card__body">
-              <p class="mim-cat-card__title mim-skeleton-line">&nbsp;</p>
-              <p class="mim-cat-card__meta mim-skeleton-line">&nbsp;</p>
-            </div>
-          </div>
+      items += `
+        <div class="mim-col-item mim-col-item--skeleton">
+          <span class="mim-col-item__cover mim-skeleton-block"></span>
+          <span class="mim-col-item__title mim-skeleton-line">&nbsp;</span>
+          <span class="mim-col-item__author mim-skeleton-line mim-col-item__author--skeleton">&nbsp;</span>
         </div>`;
     }
-    html += `
-      <div class="col-6 col-md-4 col-xl-3">
-        <div class="mim-cat-card mim-cat-card--more mim-cat-card--skeleton" aria-hidden="true">
-          <div class="mim-cat-card__cover">
-            <span class="mim-cat-card__more">${escapeHtml(moreLabel || 'Ver más')}</span>
-          </div>
-        </div>
-      </div>`;
+
+    html = `
+      <section class="mim-col-block mim-col-block--skeleton" aria-hidden="true">
+        <div class="mim-col-block__grid">${items}</div>
+      </section>`
+
     return html;
   }
 
@@ -688,11 +659,6 @@
     return rows;
   }
 
-  function novedadImage(item) {
-    var coverBiblio = item && item.cover_biblionumber != null ? item.cover_biblionumber : (item && item.biblionumber);
-    return buildHighResCoverUrl(item, coverBiblio) || MIM_SHELF_IMAGE_DEFAULT.src;
-  }
-
   function renderNovedades(rows, limit) {
     var html = '';
     var shown = 0;
@@ -705,12 +671,18 @@
       var rawDesc = truncateText(item.descripcion || item.abstract || '', 140);
       var title = escapeHtml(rawTitle || `Registro ${id}`);
       var alt = escapeHtml(rawTitle ? `Portada de ${rawTitle}` : 'Portada del registro');
+      var coverSrc = buildHighResCoverUrl(
+        item,
+        item.cover_biblionumber != null ? item.cover_biblionumber : id
+      );
+      var coverHtml = coverSrc
+        ? `\n            <span class="mim-novedades__cover"><img src="${escapeHtml(coverSrc)}" alt="${alt}" loading="lazy"></span>`
+        : '';
       var descHtml = rawDesc ? `\n          <span class="mim-novedades__desc">${escapeHtml(rawDesc)}</span>` : '';
 
       html += `
         <article class="mim-novedades__item">
-          <a class="mim-novedades__link" href="/cgi-bin/koha/opac-detail.pl?biblionumber=${encodeURIComponent(id)}">
-            <span class="mim-novedades__cover"><img src="${escapeHtml(novedadImage(item))}" alt="${alt}" loading="lazy" data-mim-fallback-src="${escapeHtml(MIM_SHELF_IMAGE_DEFAULT.src)}"></span>
+          <a class="mim-novedades__link" href="/cgi-bin/koha/opac-detail.pl?biblionumber=${encodeURIComponent(id)}">${coverHtml}
             <span class="mim-novedades__title">${title}</span>${descHtml}
             <span class="mim-novedades__go">Ver ficha</span>
           </a>
@@ -718,24 +690,7 @@
       shown++;
     }
     return html;
-  }
-
-  function bindFallbackImages(container, selector, defaultSrc) {
-    var images = container.querySelectorAll(selector);
-    Array.prototype.forEach.call(images, function (img) {
-      img.addEventListener('error', function () {
-        if (img.getAttribute('data-mim-fallback') === '1') return;
-        var fallback = img.getAttribute('data-mim-fallback-src') || defaultSrc;
-        if (!fallback || img.src === fallback) return;
-        img.setAttribute('data-mim-fallback', '1');
-        img.src = fallback;
-      });
-    });
-  }
-
-  function bindNovedadImages(container) {
-    bindFallbackImages(container, '.mim-novedades__cover img', MIM_SHELF_IMAGE_DEFAULT.src);
-  }
+  }  
 
   function loadNovedadesBlock(block) {
     var container = block.querySelector('[data-mim-render="novedades"]');
@@ -770,7 +725,6 @@
         return;
       }
       container.innerHTML = html;
-      bindNovedadImages(container);
     }).catch(function (err) {
       if (window.console && console.error) console.error('MIM novedades:', err);
       showLoadError(container, 'novedades', retry);
@@ -785,9 +739,8 @@
 
   function loadShelfGroup(reportId, targets) {
     if (reportId === 'skeleton') {
-      for (var p = 0; p < targets.length; p++) {
-        var previewLabel = targets[p].category === 'exhibicion' ? 'Ver todas las exhibiciones' : 'Ver todas las listas';
-        targets[p].container.innerHTML = renderSkeletonCards(targets[p].skeletonCount, previewLabel);
+      for (var p = 0; p < targets.length; p++) { 
+        targets[p].container.innerHTML = renderSkeletonCards(targets[p].skeletonCount);
       }
       return;
     }
@@ -797,9 +750,8 @@
       loadShelfGroup(reportId, targets);
     };
 
-    for (var s = 0; s < targets.length; s++) {
-      var skeletonLabel = targets[s].category === 'exhibicion' ? 'Ver todas las exhibiciones' : 'Ver todas las listas';
-      targets[s].container.innerHTML = renderSkeletonCards(targets[s].skeletonCount, skeletonLabel);
+    for (var s = 0; s < targets.length; s++) { 
+      targets[s].container.innerHTML = renderSkeletonCards(targets[s].skeletonCount);
     }
 
     if (!/^\d+$/.test(reportId)) {
@@ -814,7 +766,6 @@
         var html = renderShelves(rows, target.whitelist, target.category);
         if (html) {
           target.container.innerHTML = html;
-          bindFallbackImages(target.container, '.mim-cat-card__cover img', MIM_SHELF_IMAGE_DEFAULT.src);
         } else {
           showLoadError(target.container, 'cards', retry);
         }
@@ -869,14 +820,32 @@
               descripcion: r[4], cover_biblionumber: r[5], cover_imagenumber: r[6]
             };
           }
-          // Forma legacy de 6 columnas (sin descripcion)
+          if (r.length === 6) {
+            // Forma legacy de 6 columnas (sin descripcion)
+            return {
+              shelfnumber: r[0], biblionumber: r[1], titulo: r[2], autor: r[3],
+              descripcion: null, cover_biblionumber: r[4], cover_imagenumber: r[5]
+            };
+          }
           return {
             shelfnumber: r[0], biblionumber: r[1], titulo: r[2], autor: r[3],
-            descripcion: null, cover_biblionumber: r[4], cover_imagenumber: r[5]
+            descripcion: null, cover_biblionumber: null, cover_imagenumber: null
           };
         });
       } else {
-        rows = data;
+        // Array de objetos con nombres de columna (o variantes title/author)
+        rows = data.map(function (r) {
+          if (!r || typeof r !== 'object') return null;
+          return {
+            shelfnumber: r.shelfnumber != null ? r.shelfnumber : r.shelf,
+            biblionumber: r.biblionumber != null ? r.biblionumber : r.biblio,
+            titulo: r.titulo != null ? r.titulo : r.title,
+            autor: r.autor != null ? r.autor : r.author,
+            descripcion: r.descripcion != null ? r.descripcion : r.abstract,
+            cover_biblionumber: r.cover_biblionumber,
+            cover_imagenumber: r.cover_imagenumber != null ? r.cover_imagenumber : r.imagenumber
+          };
+        }).filter(function (r) { return r !== null; });
       }
     } else if (data && Array.isArray(data.data)) {
       rows = normalizeExhibitionItemRows(data.data);
@@ -888,12 +857,17 @@
 
   function groupItemsByShelf(rows) {
     var byShelf = {};
+    var seen = {};
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i] || {};
       var shelfId = parseInt(row.shelfnumber != null ? row.shelfnumber : row[0], 10);
       var biblioId = parseInt(row.biblionumber != null ? row.biblionumber : row[1], 10);
       if (isNaN(shelfId) || shelfId <= 0 || isNaN(biblioId) || biblioId <= 0) continue;
       var key = String(shelfId);
+      // Dedupe por (shelfnumber, biblionumber): un título repetido en la lista no duplica tarjetas
+      var dedupeKey = key + ':' + biblioId;
+      if (seen[dedupeKey]) continue;
+      seen[dedupeKey] = true;
       if (!byShelf[key]) byShelf[key] = [];
       byShelf[key].push({
         biblionumber: biblioId,
@@ -909,15 +883,17 @@
 
   function renderExhibitionItemCard(item) {
     var coverBiblio = item.cover_biblionumber != null ? item.cover_biblionumber : item.biblionumber;
-    var coverSrc = buildHighResCoverUrl(item, coverBiblio) || MIM_SHELF_IMAGE_DEFAULT.src;
+    var coverSrc = buildHighResCoverUrl(item, coverBiblio);
     var title = escapeHtml(truncateText(item.titulo || item.title || '', 120) || `Registro ${item.biblionumber}`);
     var author = escapeHtml(truncateText(item.autor || item.author || '', 90));
     var href = `/cgi-bin/koha/opac-detail.pl?biblionumber=${encodeURIComponent(item.biblionumber)}`;
+    var coverHtml = coverSrc
+      ? `\n            <span class="mim-exh-item__cover"><img src="${escapeHtml(coverSrc)}" alt="Portada de ${title}" loading="lazy"></span>`
+      : '';
     var authorHtml = author ? `\n          <p class="mim-exh-item__author">${author}</p>` : '';
     return `
         <article class="mim-exh-item">
-          <a class="mim-exh-item__link" href="${href}">
-            <span class="mim-exh-item__cover"><img src="${escapeHtml(coverSrc)}" alt="Portada de ${title}" loading="lazy" data-mim-fallback-src="${escapeHtml(MIM_SHELF_IMAGE_DEFAULT.src)}"></span>
+          <a class="mim-exh-item__link" href="${href}">${coverHtml}
             <h3 class="mim-exh-item__title">${title}</h3>${authorHtml}
           </a>
         </article>`;
@@ -958,22 +934,26 @@
     return html;
   }
 
-  function renderExhibitionSection(item, shelfId, itemsByShelf, itemsState, onRetryItems) {
+  function renderExhibitionSection(item, shelfId, itemsByShelf, itemsState) {
     var name = escapeHtml(item.shelfname || `Exhibición ${shelfId}`);
     var total = parseInt(item.total_items, 10);
     var meta = !isNaN(total) ? `${total}${total === 1 ? ' material' : ' materiales'}` : 'Exhibición';
     var href = `/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=${encodeURIComponent(shelfId)}`;
-    var img = shelfImage(item, shelfId);
+    var coverSrc = buildHighResCoverUrl(item, item.cover_biblionumber);
+    var coverAlt = escapeHtml(item.shelfname || `Exhibición ${shelfId}`);
     var items = itemsByShelf[String(shelfId)] || [];
-    var coverAlt = escapeHtml(img.alt || item.shelfname || name);
+    var sectionError = itemsState === 'error' ||
+      (itemsState === 'ready' && !items.length && (isNaN(total) || total > 0));
 
-    var itemsHtml;
-    if (itemsState === 'error') {
-      itemsHtml = `
+    var errorHtml = `
         <div class="col-12 mim-load-error">
           <p class="mim-load-error__message">No se pudo cargar esta sección.</p>
           <button type="button" class="btn btn-outline-mim btn-sm" data-mim-retry="exhibition-items">Reintentar</button>
         </div>`;
+
+    var itemsHtml;
+    if (sectionError) {
+      itemsHtml = errorHtml;
     } else if (itemsState !== 'ready') {
       var skeletonCount = !isNaN(total) && total > 0 ? Math.min(Math.max(total, 2), 8) : 4;
       itemsHtml = renderExhibitionItemSkeletons(skeletonCount);
@@ -983,12 +963,13 @@
       itemsHtml = '<p class="mim-exh-block__empty">Esta exhibición no tiene materiales disponibles.</p>';
     }
 
+    var headerCoverHtml = coverSrc
+      ? `\n          <a class="mim-exh-block__cover" href="${href}" aria-label="Ver exhibición ${name}">\n            <img src="${escapeHtml(coverSrc)}" alt="${coverAlt}" loading="lazy">\n          </a>`
+      : '';
+
     return `
       <section class="mim-exh-block" data-shelfnumber="${escapeHtml(shelfId)}">
-        <header class="mim-exh-block__header">
-          <a class="mim-exh-block__cover" href="${href}" aria-label="Ver exhibición ${name}">
-            <img src="${escapeHtml(img.src)}" alt="${coverAlt}" loading="lazy" data-mim-fallback-src="${escapeHtml(img.fallbackSrc || MIM_SHELF_IMAGE_DEFAULT.src)}">
-          </a>
+        <header class="mim-exh-block__header">${headerCoverHtml}
           <div class="mim-exh-block__intro">
             <p class="mim-exh-block__kicker">Exhibición</p>
             <h2 class="mim-exh-block__title"><a href="${href}">${name}</a></h2>
@@ -1069,7 +1050,7 @@
         var item = byId[shelfId];
         if (!item) continue;
         if (category === 'exhibicion' && classifyShelf(item) !== 'exhibicion') continue;
-        html += renderExhibitionSection(item, shelfId, itemsByShelf, itemsState, retryItems);
+        html += renderExhibitionSection(item, shelfId, itemsByShelf, itemsState);
       }
 
       if (!html) {
@@ -1081,8 +1062,6 @@
       Array.prototype.forEach.call(retryBtns, function (btn) {
         btn.addEventListener('click', function () { retryItems(); });
       });
-      bindFallbackImages(container, '.mim-exh-block__cover img', MIM_SHELF_IMAGE_DEFAULT.src);
-      bindFallbackImages(container, '.mim-exh-item__cover img', MIM_SHELF_IMAGE_DEFAULT.src);
     }
 
     function requestShelves() {
@@ -1136,7 +1115,7 @@
 
     // Vista previa local del skeleton: data-mim-report-id="skeleton"
     if (reportId === 'skeleton') {
-      container.innerHTML = renderSkeletonCards(whitelist.length, 'Ver todas las colecciones');
+      container.innerHTML = renderSkeletonCards(whitelist.length);
       return;
     }
 
@@ -1150,14 +1129,13 @@
       return;
     }
 
-    container.innerHTML = renderSkeletonCards(whitelist.length, 'Ver todas las colecciones');
+    container.innerHTML = renderSkeletonCards(whitelist.length);
 
     fetchReport(reportId).then(function (data) {
       var rows = normalizeRows(data);
       var html = renderCcodeCollections(rows, whitelist);
       if (html) {
         container.innerHTML = html;
-        bindFallbackImages(container, '.mim-cat-card__cover img', MIM_CCODE_IMAGE_DEFAULT.src);
       } else {
         showLoadError(container, 'cards', retry);
       }
@@ -1283,14 +1261,15 @@
         ? `${total}${total === 1 ? ' registro' : ' registros'}`
         : 'Ver colección';
       var href = `/cgi-bin/koha/opac-search.pl?limit=ccode:${encodeURIComponent(item.ccode)}`;
-      var img = ccodeImage(item, item.ccode);
+      var coverSrc = buildHighResCoverUrl(item, item.cover_biblionumber);
+      var coverHtml = coverSrc
+        ? `\n            <div class="mim-cat-card__cover">\n              <img src="${escapeHtml(coverSrc)}" alt="${label}" loading="lazy">\n            </div>`
+        : '';
+      var cardClass = coverSrc ? 'mim-cat-card' : 'mim-cat-card mim-cat-card--text';
 
       html += `
         <div class="col-6 col-md-4 col-xl-3">
-          <a class="mim-cat-card" href="${href}">
-            <div class="mim-cat-card__cover">
-              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(label)}" loading="lazy" data-mim-fallback-src="${escapeHtml(img.fallbackSrc || '')}">
-            </div>
+          <a class="${cardClass}" href="${href}">${coverHtml}
             <div class="mim-cat-card__body">
               <p class="mim-cat-card__title">${label}</p>
               <p class="mim-cat-card__meta">${escapeHtml(meta)}</p>
@@ -1301,7 +1280,7 @@
 
     html += `
       <div class="col-6 col-md-4 col-xl-3">
-        <a class="mim-cat-card mim-cat-card--more" href="/cgi-bin/koha/opac-search.pl">
+        <a class="mim-cat-card mim-cat-card--more" href="/cgi-bin/koha/opac-page.pl?page_id=11">
           <div class="mim-cat-card__cover">
             <span class="mim-cat-card__more">Ver todas las colecciones</span>
           </div>
@@ -1320,7 +1299,7 @@
     var skeletonCount = parseInt(block.getAttribute('data-mim-skeleton-count'), 10);
     if (isNaN(skeletonCount) || skeletonCount < 1) {
       skeletonCount = whitelist ? whitelist.length : 8;
-    }
+    } 
 
     var retry = function () {
       clearReportCache(reportId);
@@ -1328,7 +1307,7 @@
     };
 
     if (reportId === 'skeleton') {
-      container.innerHTML = renderSkeletonCards(skeletonCount, 'Ver todas las colecciones');
+      container.innerHTML = renderSkeletonCards(skeletonCount);
       return;
     }
 
@@ -1337,7 +1316,7 @@
       return;
     }
 
-    container.innerHTML = renderSkeletonCards(skeletonCount, 'Ver todas las colecciones');
+    container.innerHTML = renderSkeletonCards(skeletonCount); 
 
     fetchReport(reportId).then(function (data) {
       var rows = normalizeRows(data);
@@ -1347,7 +1326,6 @@
         return;
       }
       container.innerHTML = html;
-      bindFallbackImages(container, '.mim-cat-card__cover img', MIM_CCODE_IMAGE_DEFAULT.src);
     }).catch(function (err) {
       if (window.console && console.error) console.error('MIM colecciones página:', err);
       showLoadError(container, 'cards', retry);
@@ -1361,6 +1339,7 @@
   }
 
   function init() {
+    initCoverErrorHandler();
     initSubjects();
     initShelves();
     initExhibitionsPage();
