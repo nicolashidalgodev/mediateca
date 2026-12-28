@@ -179,6 +179,43 @@ a {
   text-decoration: underline;
 }
 
+/* Menú "Servicios" del navbar superior (inyectado por OPACUserJS) */
+#mim-servicios-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+/* Anula las reglas genéricas de primer/último ítem de .dropdown-menu */
+#mim-servicios-menu .dropdown-item:first-of-type,
+#mim-servicios-menu .dropdown-item:last-of-type {
+  display: flex !important;
+  font-weight: 500;
+  color: #222222 !important;
+}
+
+#mim-servicios-menu .dropdown-item:hover,
+#mim-servicios-menu .dropdown-item:focus {
+  background-color: #f0ebdb;
+  color: #222222 !important;
+}
+
+#mim-servicios-menu .dropdown-item:last-of-type:hover,
+#mim-servicios-menu .dropdown-item:last-of-type:focus {
+  text-decoration: none;
+}
+
+#mim-servicios-menu .dropdown-item i {
+  width: 1.1rem;
+  text-align: center;
+  color: #222222;
+}
+
+#mim-servicios-menu .dropdown-item:hover i,
+#mim-servicios-menu .dropdown-item:focus i {
+  color: #ff7452;
+}
+
 /* ocular link a cookies en menu superior */
 #cookieConsentLi {
   display: none!important;
@@ -650,34 +687,6 @@ footer#changelanguage {
 .mim-col-item__author {
   display: block;
   min-height: 12px;
-}
-
-.mim-col-block--skeleton .mim-skeleton-block,
-.mim-col-block--skeleton .mim-skeleton-line,
-.mim-col-item--skeleton .mim-skeleton-block,
-.mim-col-item--skeleton .mim-skeleton-line {
-  animation: mim-skeleton-loading 1.4s ease infinite;
-}
-
-.mim-col-item--skeleton .mim-col-item__title.mim-skeleton-line {
-  width: 88%;
-  min-height: 15px;
-  margin-top: .6rem;
-  margin-bottom: .35rem;
-}
-
-.mim-col-item--skeleton .mim-col-item__author.mim-skeleton-line {
-  width: 60%;
-  min-height: 12px;
-}
-
-.mim-col-block--skeleton .mim-col-block__cover {
-  display: block;
-  flex: 0 0 160px;
-  width: 160px;
-  aspect-ratio: 1 / 1.15;
-  border-radius: .5rem;
-  background: #efe8d8;
 }
 
 .mim-novedades__item--skeleton .mim-novedades__cover {
@@ -2469,53 +2478,6 @@ html.mim-high-contrast #exhibiciones-app .mim-exh-item__title {
 #colecciones-app .mim-col-item__link:hover .mim-col-item__title,
 #colecciones-app .mim-col-item__link:focus-visible .mim-col-item__title {
   color: #ff7452 !important;
-}
-
-/* Skeleton de la página de colecciones (misma geometría que el bloque final) */
-#colecciones-app .mim-col-block--skeleton .mim-col-block__cover,
-#colecciones-app .mim-col-item--skeleton .mim-col-item__cover,
-#colecciones-app .mim-col-block--skeleton .mim-skeleton-line,
-#colecciones-app .mim-col-item--skeleton .mim-skeleton-line {
-  background: #eeeeee;
-  background: linear-gradient(90deg, #eeeeee 25%, #dddddd 37%, #eeeeee 63%);
-  background-size: 400% 100%;
-  animation: mim-skeleton-loading 1.4s ease infinite;
-}
-
-#colecciones-app .mim-col-block--skeleton .mim-col-block__kicker.mim-skeleton-line {
-  width: 22%;
-  min-height: 12px;
-  margin-bottom: .5rem;
-}
-
-#colecciones-app .mim-col-block--skeleton .mim-col-block__title.mim-skeleton-line {
-  width: 65%;
-  min-height: 26px;
-  margin-bottom: .5rem;
-}
-
-#colecciones-app .mim-col-block--skeleton .mim-col-block__meta.mim-skeleton-line {
-  width: 30%;
-  min-height: 14px;
-  margin-bottom: 1rem;
-}
-
-#colecciones-app .mim-col-block--skeleton .mim-col-block__btn.mim-skeleton-line {
-  width: 190px;
-  min-height: 36px;
-  border-radius: 50rem;
-}
-
-#colecciones-app .mim-col-item--skeleton .mim-col-item__title.mim-skeleton-line {
-  width: 88%;
-  min-height: 15px;
-  margin-top: .6rem;
-  margin-bottom: .35rem;
-}
-
-#colecciones-app .mim-col-item--skeleton .mim-col-item__author.mim-skeleton-line {
-  width: 60%;
-  min-height: 12px;
 }
 
 @media (max-width: 575.98px) {

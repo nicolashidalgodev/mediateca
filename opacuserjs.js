@@ -14,7 +14,44 @@
 (function () {
   'use strict';
 
+  // Menú "Servicios" en la barra superior (se inyecta en todas las páginas OPAC)
+  function buildServiciosMenu() {
+    var cartNav = document.getElementById('cart-list-nav');
+    if (!cartNav || document.getElementById('mim-servicios-li')) return;
+
+    var li = document.createElement('li');
+    li.className = 'nav-item dropdown';
+    li.id = 'mim-servicios-li';
+    li.innerHTML = `
+      <a aria-expanded="false" aria-haspopup="true" class="nav-link dropdown-toggle"
+        data-bs-toggle="dropdown" href="#" id="mim-servicios-toggle" role="button"
+        title="Mostrar servicios">
+        <i class="fa fa-circle-info fa-fw fa-icon-black" aria-hidden="true"></i>
+        <span class="listslabel">Servicios</span>
+      </a>
+      <div aria-labelledby="mim-servicios-toggle" role="menu" class="dropdown-menu" id="mim-servicios-menu">
+        <a class="dropdown-item" href="https://mim.cl/como-inscribirte" target="_blank" rel="noopener" tabindex="-1" role="menuitem">
+          <i class="fa fa-user-plus fa-fw" aria-hidden="true"></i> Cómo inscribirte
+        </a>
+        <a class="dropdown-item" href="https://mim.cl/planifica-tu-visita" target="_blank" rel="noopener" tabindex="-1" role="menuitem">
+          <i class="fa fa-location-dot fa-fw" aria-hidden="true"></i> Visita la Mediateca
+        </a>
+        <a class="dropdown-item" href="mailto:mediateca@mim.cl" tabindex="-1" role="menuitem">
+          <i class="fa fa-envelope fa-fw" aria-hidden="true"></i> mediateca@mim.cl
+        </a>
+      </div>`;
+
+    var anchor = cartNav.querySelector('[data-mim-split="lists"]');
+    if (!anchor) anchor = cartNav.querySelector(':scope > li.nav-item.dropdown:last-of-type');
+    if (anchor) {
+      anchor.insertAdjacentElement('afterend', li);
+    } else {
+      cartNav.appendChild(li);
+    }
+  }
+
   function init() {
+    buildServiciosMenu();
     var members = document.getElementById('members');
     var cartNav = document.getElementById('cart-list-nav');
     if (!members || !cartNav) return;
@@ -218,7 +255,23 @@
 
   var REPORT_IN_FLIGHT = {};
   var DEFAULT_SHELVES = [14, 11, 10, 5, 3, 2];
-  var DEFAULT_CCODES = ['COL.AST', 'CFZN', 'COL.GEN', 'COL.INF', 'COL.CN', 'MIM'];
+  var DEFAULT_CCODES = [
+    'COL.AST',
+    'CFZN',
+    'COL.GEN',
+    'COL.INF',
+    'COL.CN',
+    'MIM',
+    'OBJ',
+    'COL.HEM',
+    'CF01',
+    'LUDOTECA',
+    'COL.FUN',
+    'COL.AST.INF',
+    'Tecnología',
+    'CAV001',
+    'COMIC'
+  ];
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -286,6 +339,40 @@
     var release = function () { delete REPORT_IN_FLIGHT[id]; };
     promise.then(release, release);
     return promise;
+  }
+
+  // Mínimo de exhibición del skeleton solo cuando el reporte viene de red.
+  // Cache hit (sessionStorage) pinta directo, sin skeleton.
+  var SKELETON_MIN_MS = 450;
+
+  function nowMs() {
+    return (window.performance && typeof window.performance.now === 'function')
+      ? window.performance.now()
+      : Date.now();
+  }
+
+  function hasCachedReport(id) {
+    try {
+      return !!window.sessionStorage.getItem(`mim_report_v4_${id}`);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function waitRemaining(startedAt) {
+    if (!startedAt) return Promise.resolve();
+    var remaining = SKELETON_MIN_MS - (nowMs() - startedAt);
+    if (remaining <= 0) return Promise.resolve();
+    return new Promise(function (resolve) { window.setTimeout(resolve, remaining); });
+  }
+
+  // Pinta skeleton y marca aria-busy solo ante carga de red. Devuelve instante
+  // de inicio para el mínimo de exhibición (0 si el reporte ya estaba en caché).
+  function showSkeleton(container, reportId, skeletonHtml) {
+    if (hasCachedReport(reportId)) return 0;
+    container.innerHTML = skeletonHtml;
+    container.setAttribute('aria-busy', 'true');
+    return nowMs();
   }
 
   // Imagen completa (sin thumbnail=1): prioriza cover_imagenumber del SQL;
@@ -555,21 +642,19 @@
   function renderSkeletonCards(count) {
     var total = count > 0 ? count : 6;
     var html = '';
-    var items = '';
 
     for (var i = 0; i < total; i++) {
-      items += `
-        <div class="mim-col-item mim-col-item--skeleton">
-          <span class="mim-col-item__cover mim-skeleton-block"></span>
-          <span class="mim-col-item__title mim-skeleton-line">&nbsp;</span>
-          <span class="mim-col-item__author mim-skeleton-line mim-col-item__author--skeleton">&nbsp;</span>
+      html += `
+        <div class="col-6 col-md-4 col-xl-3">
+          <div class="mim-cat-card mim-cat-card--skeleton" aria-hidden="true">
+            <div class="mim-cat-card__cover"></div>
+            <div class="mim-cat-card__body">
+              <p class="mim-cat-card__title mim-skeleton-line">&nbsp;</p>
+              <p class="mim-cat-card__meta mim-skeleton-line">&nbsp;</p>
+            </div>
+          </div>
         </div>`;
     }
-
-    html = `
-      <section class="mim-col-block mim-col-block--skeleton" aria-hidden="true">
-        <div class="mim-col-block__grid">${items}</div>
-      </section>`
 
     return html;
   }
@@ -612,6 +697,7 @@
   }
 
   function showLoadError(container, type, onRetry) {
+    container.removeAttribute('aria-busy');
     container.innerHTML = '';
     container.appendChild(renderLoadError(type, onRetry));
   }
@@ -716,18 +802,23 @@
       return;
     }
 
-    container.innerHTML = renderNovedadesSkeleton(limit);
+    var startedAt = showSkeleton(container, reportId, renderNovedadesSkeleton(limit));
 
     fetchReport(reportId).then(function (data) {
-      var html = renderNovedades(normalizeNovedadesRows(data), limit);
-      if (!html) {
-        showLoadError(container, 'novedades', retry);
-        return;
-      }
-      container.innerHTML = html;
+      return waitRemaining(startedAt).then(function () {
+        var html = renderNovedades(normalizeNovedadesRows(data), limit);
+        container.removeAttribute('aria-busy');
+        if (!html) {
+          showLoadError(container, 'novedades', retry);
+          return;
+        }
+        container.innerHTML = html;
+      });
     }).catch(function (err) {
       if (window.console && console.error) console.error('MIM novedades:', err);
-      showLoadError(container, 'novedades', retry);
+      waitRemaining(startedAt).then(function () {
+        showLoadError(container, 'novedades', retry);
+      });
     });
   }
 
@@ -750,8 +841,10 @@
       loadShelfGroup(reportId, targets);
     };
 
+    var startedAt = 0;
     for (var s = 0; s < targets.length; s++) { 
-      targets[s].container.innerHTML = renderSkeletonCards(targets[s].skeletonCount);
+      var shelfStart = showSkeleton(targets[s].container, reportId, renderSkeletonCards(targets[s].skeletonCount));
+      if (shelfStart) startedAt = shelfStart;
     }
 
     if (!/^\d+$/.test(reportId)) {
@@ -760,19 +853,24 @@
     }
 
     fetchReport(reportId).then(function (data) {
-      var rows = normalizeRows(data);
-      for (var t = 0; t < targets.length; t++) {
-        var target = targets[t];
-        var html = renderShelves(rows, target.whitelist, target.category);
-        if (html) {
-          target.container.innerHTML = html;
-        } else {
-          showLoadError(target.container, 'cards', retry);
+      return waitRemaining(startedAt).then(function () {
+        var rows = normalizeRows(data);
+        for (var t = 0; t < targets.length; t++) {
+          var target = targets[t];
+          target.container.removeAttribute('aria-busy');
+          var html = renderShelves(rows, target.whitelist, target.category);
+          if (html) {
+            target.container.innerHTML = html;
+          } else {
+            showLoadError(target.container, 'cards', retry);
+          }
         }
-      }
+      });
     }).catch(function (err) {
       if (window.console && console.error) console.error('MIM shelves:', err);
-      for (var t = 0; t < targets.length; t++) showLoadError(targets[t].container, 'cards', retry);
+      waitRemaining(startedAt).then(function () {
+        for (var t = 0; t < targets.length; t++) showLoadError(targets[t].container, 'cards', retry);
+      });
     });
   }
 
@@ -961,15 +1059,11 @@
       itemsHtml = items.map(renderExhibitionItemCard).join('');
     } else {
       itemsHtml = '<p class="mim-exh-block__empty">Esta exhibición no tiene materiales disponibles.</p>';
-    }
-
-    var headerCoverHtml = coverSrc
-      ? `\n          <a class="mim-exh-block__cover" href="${href}" aria-label="Ver exhibición ${name}">\n            <img src="${escapeHtml(coverSrc)}" alt="${coverAlt}" loading="lazy">\n          </a>`
-      : '';
+    } 
 
     return `
       <section class="mim-exh-block" data-shelfnumber="${escapeHtml(shelfId)}">
-        <header class="mim-exh-block__header">${headerCoverHtml}
+        <header class="mim-exh-block__header"> 
           <div class="mim-exh-block__intro">
             <p class="mim-exh-block__kicker">Exhibición</p>
             <h2 class="mim-exh-block__title"><a href="${href}">${name}</a></h2>
@@ -1000,10 +1094,16 @@
       };
     }
 
+    // Instantes de inicio de cada skeleton (0 = sin skeleton / reporte en caché)
+    var shelvesSkeletonAt = 0;
+    var itemsSkeletonAt = 0;
+
     function retryShelves() {
       clearReportCache(shelvesId);
       state.shelves = null;
       state.shelvesError = false;
+      shelvesSkeletonAt = 0;
+      itemsSkeletonAt = 0;
       paint();
       requestShelves();
     }
@@ -1012,6 +1112,7 @@
       clearReportCache(itemsId);
       state.items = null;
       state.itemsError = false;
+      itemsSkeletonAt = 0;
       paint();
       requestItems();
     }
@@ -1022,7 +1123,9 @@
         return;
       }
       if (state.shelves === null) {
-        container.innerHTML = renderExhibitionsSkeleton(sectionCount);
+        if (!shelvesSkeletonAt) {
+          shelvesSkeletonAt = showSkeleton(container, shelvesId, renderExhibitionsSkeleton(sectionCount));
+        }
         return;
       }
 
@@ -1044,6 +1147,9 @@
 
       var itemsByShelf = state.items === null ? {} : groupItemsByShelf(normalizeExhibitionItemRows(state.items));
       var itemsState = state.itemsError ? 'error' : (state.items === null ? 'loading' : 'ready');
+      if (itemsState === 'loading' && !itemsSkeletonAt && !hasCachedReport(itemsId)) {
+        itemsSkeletonAt = nowMs();
+      }
       var html = '';
       for (var j = 0; j < whitelist.length; j++) {
         var shelfId = whitelist[j];
@@ -1058,6 +1164,11 @@
         return;
       }
       container.innerHTML = html;
+      if (itemsState === 'loading') {
+        container.setAttribute('aria-busy', 'true');
+      } else {
+        container.removeAttribute('aria-busy');
+      }
       var retryBtns = container.querySelectorAll('[data-mim-retry="exhibition-items"]');
       Array.prototype.forEach.call(retryBtns, function (btn) {
         btn.addEventListener('click', function () { retryItems(); });
@@ -1071,12 +1182,16 @@
         return;
       }
       fetchReport(shelvesId).then(function (data) {
-        state.shelves = data;
-        paint();
+        return waitRemaining(shelvesSkeletonAt).then(function () {
+          state.shelves = data;
+          paint();
+        });
       }).catch(function (err) {
         if (window.console && console.error) console.error('MIM exhibiciones:', err);
-        state.shelvesError = true;
-        paint();
+        waitRemaining(shelvesSkeletonAt).then(function () {
+          state.shelvesError = true;
+          paint();
+        });
       });
     }
 
@@ -1087,12 +1202,16 @@
         return;
       }
       fetchReport(itemsId).then(function (data) {
-        state.items = data;
-        paint();
+        return waitRemaining(itemsSkeletonAt).then(function () {
+          state.items = data;
+          paint();
+        });
       }).catch(function (err) {
         if (window.console && console.error) console.error('MIM exhibiciones (ítems):', err);
-        state.itemsError = true;
-        paint();
+        waitRemaining(itemsSkeletonAt).then(function () {
+          state.itemsError = true;
+          paint();
+        });
       });
     }
 
@@ -1129,19 +1248,24 @@
       return;
     }
 
-    container.innerHTML = renderSkeletonCards(whitelist.length);
+    var startedAt = showSkeleton(container, reportId, renderSkeletonCards(whitelist.length));
 
     fetchReport(reportId).then(function (data) {
-      var rows = normalizeRows(data);
-      var html = renderCcodeCollections(rows, whitelist);
-      if (html) {
-        container.innerHTML = html;
-      } else {
-        showLoadError(container, 'cards', retry);
-      }
+      return waitRemaining(startedAt).then(function () {
+        var rows = normalizeRows(data);
+        var html = renderCcodeCollections(rows, whitelist);
+        container.removeAttribute('aria-busy');
+        if (html) {
+          container.innerHTML = html;
+        } else {
+          showLoadError(container, 'cards', retry);
+        }
+      });
     }).catch(function (err) {
       if (window.console && console.error) console.error('MIM ccode collections:', err);
-      showLoadError(container, 'cards', retry);
+      waitRemaining(startedAt).then(function () {
+        showLoadError(container, 'cards', retry);
+      });
     });
   }
 
@@ -1174,18 +1298,23 @@
       return;
     }
 
-    container.innerHTML = renderSkeletonTags(limit);
+    var startedAt = showSkeleton(container, reportId, renderSkeletonTags(limit));
 
     fetchReport(reportId).then(function (data) {
-      var html = renderSubjects(normalizeSubjectRows(data), limit);
-      if (!html) {
-        showLoadError(container, 'cards', retry);
-        return;
-      }
-      container.innerHTML = html;
+      return waitRemaining(startedAt).then(function () {
+        var html = renderSubjects(normalizeSubjectRows(data), limit);
+        container.removeAttribute('aria-busy');
+        if (!html) {
+          showLoadError(container, 'cards', retry);
+          return;
+        }
+        container.innerHTML = html;
+      });
     }).catch(function (err) {
       if (window.console && console.error) console.error('MIM subjects:', err);
-      showLoadError(container, 'cards', retry);
+      waitRemaining(startedAt).then(function () {
+        showLoadError(container, 'cards', retry);
+      });
     });
   }
 
@@ -1316,19 +1445,24 @@
       return;
     }
 
-    container.innerHTML = renderSkeletonCards(skeletonCount); 
+    var startedAt = showSkeleton(container, reportId, renderSkeletonCards(skeletonCount));
 
     fetchReport(reportId).then(function (data) {
-      var rows = normalizeRows(data);
-      var html = renderCollectionsPageCards(rows, whitelist);
-      if (!html) {
-        showLoadError(container, 'cards', retry);
-        return;
-      }
-      container.innerHTML = html;
+      return waitRemaining(startedAt).then(function () {
+        var rows = normalizeRows(data);
+        var html = renderCollectionsPageCards(rows, whitelist);
+        container.removeAttribute('aria-busy');
+        if (!html) {
+          showLoadError(container, 'cards', retry);
+          return;
+        }
+        container.innerHTML = html;
+      });
     }).catch(function (err) {
       if (window.console && console.error) console.error('MIM colecciones página:', err);
-      showLoadError(container, 'cards', retry);
+      waitRemaining(startedAt).then(function () {
+        showLoadError(container, 'cards', retry);
+      });
     });
   }
 
