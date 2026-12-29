@@ -50,8 +50,34 @@
     }
   }
 
+  // Iconos en los enlaces del menú de usuario (misma estética que Servicios)
+  function formatUserLabel() {
+    var label = document.querySelector('#members #user-menu .userlabel');
+    if (!label) return;
+    var clean = label.textContent.replace(/^\s*Bienvenid[oa]\/a,\s*/i, '').trim();
+    if (clean) label.textContent = clean;
+  }
+
+  function decorateUserMenu() {
+    var userMenu = document.getElementById('loggedinuser-menu');
+    if (!userMenu) return;
+
+    function addIcon(anchor, cls) {
+      if (!anchor || anchor.querySelector('i') || anchor.getAttribute('data-mim-icon') === '1') return;
+      anchor.insertAdjacentHTML('afterbegin', `<i class="fa ${cls} fa-fw" aria-hidden="true"></i> `);
+      anchor.setAttribute('data-mim-icon', '1');
+    }
+
+    addIcon(userMenu.querySelector('a.login-link[href*="opac-user.pl"]'), 'fa-user');
+    addIcon(userMenu.querySelector('a.login-link[href*="opac-search-history.pl"]'), 'fa-calendar-days');
+    addIcon(userMenu.querySelector('a.clearsh'), 'fa-trash-can');
+    addIcon(userMenu.querySelector('a.logout'), 'fa-right-from-bracket');
+  }
+
   function init() {
     buildServiciosMenu();
+    formatUserLabel();
+    decorateUserMenu();
     var members = document.getElementById('members');
     var cartNav = document.getElementById('cart-list-nav');
     if (!members || !cartNav) return;
@@ -120,117 +146,317 @@
 
 /* =========================================================
    2) Accesibilidad
-   Menú A−/A+/100% y alto contraste; preferencias en localStorage.
+   Panel lateral (offcanvas Bootstrap): tamaño de texto, saturación,
+   alto contraste, espaciado de texto y cursor grande.
+   Estado en localStorage -> CSS vars y data-mim-a11y-* en <html>.
    ========================================================= */
 (function () {
   'use strict';
 
-  var KEY_SIZE = 'mim_accessibility_font_size';
-  var KEY_CONTRAST = 'mim_accessibility_high_contrast';
-  var LEVELS = [0.9, 1, 1.1, 1.2, 1.35];
-  var DEFAULT_INDEX = 1;
-  var ACTIVE_CLASS = 'mim-a11y-on';
+  var STORAGE_KEY = 'mim_a11y_v2';
+  var LEGACY_SIZE_KEY = 'mim_accessibility_font_size';
+  var LEGACY_CONTRAST_KEY = 'mim_accessibility_high_contrast';
+  var SIZE_LEVELS = [0.9, 1, 1.1, 1.2, 1.35];
+  var DEFAULT_SIZE_INDEX = 1;
+  var DEFAULT_SATURATION = 100;
+  var root = document.documentElement;
 
-  function getStored(key) {
-    try { return window.localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function setStored(key, value) {
-    try { window.localStorage.setItem(key, value); } catch (e) { /* sin persistencia */ }
-  }
-  function readLevelIndex() {
-    var v = parseFloat(getStored(KEY_SIZE));
-    if (isNaN(v)) return DEFAULT_INDEX;
-    var idx = LEVELS.indexOf(v);
-    return idx === -1 ? DEFAULT_INDEX : idx;
-  }
-  function applyFontSize(index) {
-    var clamped = Math.max(0, Math.min(LEVELS.length - 1, index));
-    document.documentElement.style.fontSize = `${LEVELS[clamped] * 100}%`;
-    setStored(KEY_SIZE, String(LEVELS[clamped]));
-    return clamped;
-  }
-  function applyContrast(on) {
-    document.documentElement.classList.toggle('mim-high-contrast', !!on);
-    setStored(KEY_CONTRAST, on ? '1' : '0');
+  function systemReducedMotion() {
+    try {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) {
+      return false;
+    }
   }
 
-  function ensureMenu(members) {
-    var li = document.getElementById('mim-a11y-li');
-    if (li) return li;
-    li = document.createElement('li');
-    li.id = 'mim-a11y-li';
-    li.className = 'nav-item dropdown mim-a11y';
-    li.innerHTML = `
-      <a href="#" class="nav-link dropdown-toggle" id="mimA11yToggle" role="button"
-        data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
-        title="Opciones de accesibilidad" aria-label="Opciones de accesibilidad">
-        <i class="fa fa-universal-access fa-fw" aria-hidden="true"></i>
-        <span class="mim-a11y-label">Accesibilidad</span>
-      </a>
-      <div class="dropdown-menu dropdown-menu-end p-3" aria-labelledby="mimA11yToggle" role="menu" style="min-width:15rem;">
-        <div class="mim-a11y-title">Accesibilidad</div>
-        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-          <span id="mimA11ySizeLabel" class="mim-a11y-value">Tamaño de texto</span>
-          <div class="btn-group btn-group-sm" role="group" aria-label="Tamaño de texto">
-            <button type="button" class="btn btn-outline-secondary" id="mimA11ySmaller" title="Disminuir tipografía" aria-label="Disminuir tipografía">A-</button>
-            <button type="button" class="btn btn-outline-secondary" id="mimA11yResetSize" title="Restablecer tamaño de texto" aria-label="Restablecer tamaño de texto">100%</button>
-            <button type="button" class="btn btn-outline-secondary" id="mimA11yBigger" title="Aumentar tipografía" aria-label="Aumentar tipografía">A+</button>
+  function defaultState() {
+    return {
+      sizeIndex: DEFAULT_SIZE_INDEX,
+      saturation: DEFAULT_SATURATION,
+      contrast: false,
+      textSpacing: false,
+      bigCursor: false,
+      reduceMotion: systemReducedMotion()
+    };
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function loadState() {
+    var state = defaultState();
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          var idx = parseInt(parsed.sizeIndex, 10);
+          if (!isNaN(idx)) state.sizeIndex = clamp(idx, 0, SIZE_LEVELS.length - 1);
+          var sat = parseInt(parsed.saturation, 10);
+          if (!isNaN(sat)) state.saturation = clamp(sat, 50, 200);
+          state.contrast = !!parsed.contrast;
+          state.textSpacing = !!parsed.textSpacing;
+          state.bigCursor = !!parsed.bigCursor;
+          if (typeof parsed.reduceMotion === 'boolean') state.reduceMotion = parsed.reduceMotion;
+        }
+      } else {
+        // Migración de claves anteriores
+        var legacySize = parseFloat(window.localStorage.getItem(LEGACY_SIZE_KEY));
+        if (!isNaN(legacySize)) {
+          var legacyIdx = SIZE_LEVELS.indexOf(legacySize);
+          if (legacyIdx !== -1) state.sizeIndex = legacyIdx;
+        }
+        state.contrast = window.localStorage.getItem(LEGACY_CONTRAST_KEY) === '1';
+      }
+    } catch (e) { /* sin persistencia */ }
+    return state;
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* sin persistencia */ }
+  }
+
+  function applyState() {
+    root.style.setProperty('--mim-a11y-font-scale', String(SIZE_LEVELS[state.sizeIndex]));
+    root.style.setProperty('--mim-a11y-saturation', String(state.saturation / 100));
+
+    if (state.contrast) root.setAttribute('data-mim-a11y-contrast', 'high');
+    else root.removeAttribute('data-mim-a11y-contrast');
+
+    if (state.saturation !== DEFAULT_SATURATION) root.setAttribute('data-mim-a11y-saturation', 'on');
+    else root.removeAttribute('data-mim-a11y-saturation');
+
+    if (state.textSpacing) root.setAttribute('data-mim-a11y-text-spacing', 'on');
+    else root.removeAttribute('data-mim-a11y-text-spacing');
+
+    if (state.bigCursor) root.setAttribute('data-mim-a11y-cursor', 'large');
+    else root.removeAttribute('data-mim-a11y-cursor');
+
+    root.setAttribute('data-mim-a11y-motion', state.reduceMotion ? 'reduce' : 'full');
+  }
+
+  function buildPanel() {
+    var existing = document.getElementById('mimA11yPanel');
+    if (existing) return existing;
+
+    var fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'mimA11yOpen';
+    fab.className = 'btn btn-primary rounded-circle mim-a11y-fab';
+    fab.setAttribute('data-bs-toggle', 'offcanvas');
+    fab.setAttribute('data-bs-target', '#mimA11yPanel');
+    fab.setAttribute('data-bs-backdrop', 'false');
+    fab.setAttribute('data-bs-scroll', 'true');
+    fab.setAttribute('data-bs-keyboard', 'true');
+    fab.setAttribute('aria-controls', 'mimA11yPanel');
+    fab.setAttribute('aria-label', 'Abrir opciones de accesibilidad');
+    fab.title = 'Accesibilidad';
+    fab.innerHTML = '<i class="fa fa-universal-access" aria-hidden="true"></i>';
+
+    var panel = document.createElement('div');
+    panel.className = 'offcanvas offcanvas-end mim-a11y-panel';
+    panel.id = 'mimA11yPanel';
+    panel.tabIndex = -1;
+    panel.setAttribute('aria-labelledby', 'mimA11yPanelTitle');
+    // Sin overlay negro y sin bloquear scroll: el panel empuja el contenido vía CSS
+    panel.setAttribute('data-bs-backdrop', 'false');
+    panel.setAttribute('data-bs-scroll', 'true');
+    panel.setAttribute('data-bs-keyboard', 'true');
+    panel.innerHTML = `
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5" id="mimA11yPanelTitle">Accesibilidad</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+      </div>
+      <div class="offcanvas-body">
+        <div class="mim-a11y-section">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="form-label mb-0 fw-semibold" id="mimA11ySizeLabel">Tamaño de texto</span>
+            <output id="mimA11ySizeValue" class="badge mim-a11y-value">100%</output>
+          </div>
+          <div class="mim-a11y-levels">
+            <button type="button" class="btn btn-outline-mim mim-a11y-level-btn" id="mimA11ySizeDown" aria-label="Reducir tamaño de texto" title="Reducir texto; en el mínimo vuelve a 100%"><i class="fa-solid fa-minus" aria-hidden="true"></i><span>Reducir</span></button>
+            <button type="button" class="btn btn-outline-mim mim-a11y-level-btn" id="mimA11ySizeUp" aria-label="Aumentar tamaño de texto" title="Aumentar texto hasta el máximo"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Aumentar</span></button>
           </div>
         </div>
-        <div class="form-check form-switch mb-2">
-          <input class="form-check-input" type="checkbox" role="switch" id="mimA11yContrast">
-          <label class="form-check-label" for="mimA11yContrast">Alto contraste</label>
+        <div class="mim-a11y-section">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="form-label mb-0 fw-semibold" id="mimA11ySaturationLabel">Saturación</span>
+            <output id="mimA11ySaturationValue" class="badge mim-a11y-value">100%</output>
+          </div>
+          <div class="mim-a11y-levels">
+            <button type="button" class="btn btn-outline-mim mim-a11y-level-btn" id="mimA11ySaturationDown" aria-label="Desaturar" title="Desaturar colores por niveles"><i class="fa-solid fa-droplet-slash" aria-hidden="true"></i><span>Desaturar</span></button>
+            <button type="button" class="btn btn-outline-mim mim-a11y-level-btn" id="mimA11ySaturationUp" aria-label="Saturar" title="Saturar colores por niveles hasta el máximo"><i class="fa-solid fa-droplet" aria-hidden="true"></i><span>Saturar</span></button>
+          </div>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="mimA11yResetAll">Restablecer todo</button>
+        <div class="mim-a11y-section">
+          <div class="mim-a11y-cards">
+            <button type="button" class="mim-a11y-card" id="mimA11yContrast" aria-pressed="false">
+              <span class="mim-a11y-card-icon"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></span>
+              <span class="mim-a11y-card-label">Alto contraste</span>
+              <span class="mim-a11y-card-state">Inactivo</span>
+            </button>
+            <button type="button" class="mim-a11y-card" id="mimA11yTextSpacing" aria-pressed="false">
+              <span class="mim-a11y-card-icon"><i class="fa-solid fa-text-width" aria-hidden="true"></i></span>
+              <span class="mim-a11y-card-label">Espaciado de texto</span>
+              <span class="mim-a11y-card-state">Inactivo</span>
+            </button>
+            <button type="button" class="mim-a11y-card" id="mimA11yBigCursor" aria-pressed="false">
+              <span class="mim-a11y-card-icon"><i class="fa-solid fa-arrow-pointer" aria-hidden="true"></i></span>
+              <span class="mim-a11y-card-label">Cursor grande</span>
+              <span class="mim-a11y-card-state">Inactivo</span>
+            </button>
+            <button type="button" class="mim-a11y-card" id="mimA11yReduceMotion" aria-pressed="false">
+              <span class="mim-a11y-card-icon"><i class="fa-solid fa-wind" aria-hidden="true"></i></span>
+              <span class="mim-a11y-card-label">Reducir animaciones</span>
+              <span class="mim-a11y-card-state">Inactivo</span>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline-mim w-100" id="mimA11yResetAll">Restablecer todo</button>
       </div>`;
-    members.appendChild(li);
-    return li;
+
+    document.body.appendChild(panel);
+    document.body.appendChild(fab);
+    return panel;
   }
 
-  function wire(li) {
-    if (li.getAttribute('data-mim-a11y-ready') === '1') return;
-    li.setAttribute('data-mim-a11y-ready', '1');
+  function wirePanel(panel) {
+    if (!panel || panel.getAttribute('data-mim-a11y-ready') === '1') return;
+    panel.setAttribute('data-mim-a11y-ready', '1');
 
-    var smaller = li.querySelector('#mimA11ySmaller');
-    var bigger = li.querySelector('#mimA11yBigger');
-    var resetSize = li.querySelector('#mimA11yResetSize');
-    var resetAll = li.querySelector('#mimA11yResetAll');
-    var contrast = li.querySelector('#mimA11yContrast');
-    var label = li.querySelector('#mimA11ySizeLabel');
-    var current = readLevelIndex();
+    var fab = document.getElementById('mimA11yOpen');
+    var sizeDown = panel.querySelector('#mimA11ySizeDown');
+    var sizeUp = panel.querySelector('#mimA11ySizeUp');
+    var saturationDown = panel.querySelector('#mimA11ySaturationDown');
+    var saturationUp = panel.querySelector('#mimA11ySaturationUp');
+    var sizeValue = panel.querySelector('#mimA11ySizeValue');
+    var saturationValue = panel.querySelector('#mimA11ySaturationValue');
+    var contrast = panel.querySelector('#mimA11yContrast');
+    var textSpacing = panel.querySelector('#mimA11yTextSpacing');
+    var bigCursor = panel.querySelector('#mimA11yBigCursor');
+    var reduceMotion = panel.querySelector('#mimA11yReduceMotion');
+    var resetAll = panel.querySelector('#mimA11yResetAll');
 
-    function updateLabel() {
-      label.textContent = `Tamaño de texto: ${Math.round(LEVELS[current] * 100)}%`;
-      if (contrast) contrast.checked = document.documentElement.classList.contains('mim-high-contrast');
-      li.classList.toggle(ACTIVE_CLASS,
-        current !== DEFAULT_INDEX || document.documentElement.classList.contains('mim-high-contrast'));
-    }
-    function setSize(index) { current = applyFontSize(index); updateLabel(); }
-
-    if (smaller) smaller.addEventListener('click', function () { setSize(current - 1); });
-    if (bigger) bigger.addEventListener('click', function () { setSize(current + 1); });
-    if (resetSize) resetSize.addEventListener('click', function () { setSize(DEFAULT_INDEX); });
-    if (contrast) contrast.addEventListener('change', function () { applyContrast(contrast.checked); updateLabel(); });
-    if (resetAll) resetAll.addEventListener('click', function () {
-      applyFontSize(DEFAULT_INDEX);
-      applyContrast(false);
-      current = DEFAULT_INDEX;
-      updateLabel();
+    // Marca en <html> para que el CSS desplace/empuje el contenido sin overlay
+    panel.addEventListener('show.bs.offcanvas', function () {
+      root.setAttribute('data-mim-a11y-panel', 'open');
+    });
+    panel.addEventListener('shown.bs.offcanvas', function () {
+      // Panel no modal: el fondo sigue visible y usable. Bootstrap marca
+      // aria-modal/role=dialog aunque no haya backdrop; lo pasamos a región.
+      panel.removeAttribute('aria-modal');
+      panel.setAttribute('role', 'region');
+      panel.focus({ preventScroll: true });
+    });
+    panel.addEventListener('hide.bs.offcanvas', function () {
+      root.removeAttribute('data-mim-a11y-panel');
+    });
+    panel.addEventListener('hidden.bs.offcanvas', function () {
+      root.removeAttribute('data-mim-a11y-panel');
+      if (fab) fab.focus({ preventScroll: true });
     });
 
-    var menu = li.querySelector('.dropdown-menu');
-    if (menu) menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    // Esc cierra aunque el foco esté fuera del panel (p. ej. tras hacer clic en la página)
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || root.getAttribute('data-mim-a11y-panel') !== 'open') return;
+      event.preventDefault();
+      var closeBtn = panel.querySelector('[data-bs-dismiss="offcanvas"]');
+      if (closeBtn) closeBtn.click();
+    });
 
-    current = applyFontSize(readLevelIndex());
-    applyContrast(getStored(KEY_CONTRAST) === '1');
-    updateLabel();
+    function isActive() {
+      return state.sizeIndex !== DEFAULT_SIZE_INDEX ||
+        state.saturation !== DEFAULT_SATURATION ||
+        state.contrast || state.textSpacing || state.bigCursor ||
+        state.reduceMotion !== systemReducedMotion();
+    }
+
+    function syncToggle(btn, active) {
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      var stateEl = btn.querySelector('.mim-a11y-card-state');
+      if (stateEl) stateEl.textContent = active ? 'Activo' : 'Inactivo';
+    }
+
+    function sync() {
+      var sizePct = Math.round(SIZE_LEVELS[state.sizeIndex] * 100);
+      sizeValue.textContent = sizePct + '%';
+      saturationValue.textContent = state.saturation + '%';
+
+      sizeUp.disabled = state.sizeIndex >= SIZE_LEVELS.length - 1;
+      var atMinSize = state.sizeIndex === 0;
+      sizeDown.title = atMinSize ? 'Volver al tamaño inicial (100%)' : 'Reducir texto por niveles';
+      sizeDown.setAttribute('aria-label', atMinSize ? 'Volver al tamaño inicial (100%)' : 'Reducir tamaño de texto');
+      saturationDown.disabled = state.saturation <= 50;
+      saturationUp.disabled = state.saturation >= 200;
+
+      syncToggle(contrast, state.contrast);
+      syncToggle(textSpacing, state.textSpacing);
+      syncToggle(bigCursor, state.bigCursor);
+      syncToggle(reduceMotion, state.reduceMotion);
+      if (fab) fab.classList.toggle('mim-a11y-active', isActive());
+    }
+
+    function update() {
+      applyState();
+      saveState();
+      sync();
+    }
+
+    sizeDown.addEventListener('click', function () {
+      if (state.sizeIndex > 0) state.sizeIndex -= 1;
+      else state.sizeIndex = DEFAULT_SIZE_INDEX;
+      update();
+    });
+    sizeUp.addEventListener('click', function () {
+      if (state.sizeIndex < SIZE_LEVELS.length - 1) state.sizeIndex += 1;
+      update();
+    });
+    saturationDown.addEventListener('click', function () {
+      state.saturation = clamp(state.saturation - 25, 50, 200);
+      update();
+    });
+    saturationUp.addEventListener('click', function () {
+      state.saturation = clamp(state.saturation + 25, 50, 200);
+      update();
+    });
+    contrast.addEventListener('click', function () {
+      state.contrast = !state.contrast;
+      update();
+    });
+    textSpacing.addEventListener('click', function () {
+      state.textSpacing = !state.textSpacing;
+      update();
+    });
+    bigCursor.addEventListener('click', function () {
+      state.bigCursor = !state.bigCursor;
+      update();
+    });
+    reduceMotion.addEventListener('click', function () {
+      state.reduceMotion = !state.reduceMotion;
+      update();
+    });
+    resetAll.addEventListener('click', function () {
+      state = defaultState();
+      update();
+    });
+
+    sync();
   }
 
   function init() {
-    var members = document.getElementById('members');
-    if (!members) return;
-    wire(ensureMenu(members));
+    if (document.getElementById('mimA11yPanel')) return;
+    var legacy = document.getElementById('mim-a11y-li');
+    if (legacy && legacy.parentNode) legacy.parentNode.removeChild(legacy);
+    applyState();
+    wirePanel(buildPanel());
   }
+
+  // Aplica preferencias lo antes posible para evitar parpadeo
+  applyState();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
@@ -1037,8 +1263,6 @@
     var total = parseInt(item.total_items, 10);
     var meta = !isNaN(total) ? `${total}${total === 1 ? ' material' : ' materiales'}` : 'Exhibición';
     var href = `/cgi-bin/koha/opac-shelves.pl?op=view&amp;shelfnumber=${encodeURIComponent(shelfId)}`;
-    var coverSrc = buildHighResCoverUrl(item, item.cover_biblionumber);
-    var coverAlt = escapeHtml(item.shelfname || `Exhibición ${shelfId}`);
     var items = itemsByShelf[String(shelfId)] || [];
     var sectionError = itemsState === 'error' ||
       (itemsState === 'ready' && !items.length && (isNaN(total) || total > 0));
